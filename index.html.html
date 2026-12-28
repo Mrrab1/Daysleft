@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaysLeft — Countdown Timer, Android & iPhone Widget Studio</title>
+  <meta name="description" content="Count down to any holiday or custom event with live ticking seconds. Generate Android & iPhone home screen widgets and follow step-by-step installation guides with screenshots." />
+  <meta name="theme-color" content="#F97316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DaysLeft" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --accent: #F97316;
+      --accent-dark: #EA580C;
+      --accent-soft: #FFF7ED;
+      --accent-border: #FED7AA;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+      background: #FAFAFA;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .theme-grad {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    }
+    .theme-ring:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-border);
+      border-color: var(--accent);
+    }
+    .soft-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 1.25rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .soft-card:hover {
+      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+    }
+    /* Phone screenshot mockups */
+    .phone-frame {
+      width: 224px;
+      max-width: 100%;
+      margin: 0 auto;
+      border-radius: 30px;
+      border: 7px solid #0F172A;
+      background: #FFFFFF;
+      box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-notch {
+      width: 68px;
+      height: 16px;
+      background: #0F172A;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      margin: 0 auto;
+    }
+    .phone-screen {
+      min-height: 292px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .pulse-ring {
+      animation: pulseRing 2s ease-out infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(249, 115, 22, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+    }
+    .tick-dot {
+      animation: blinkDot 1s steps(2, start) infinite;
+    }
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    /* Clean custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    [dir="rtl"] .ltr-keep { direction: ltr; unicode-bidi: isolate; }
+    pre { direction: ltr; text-align: left; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl theme-grad flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="hourglass" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <span class="font-extrabold text-base tracking-tight text-slate-900">DaysLeft</span>
+          <span data-i18n="tagline" class="hidden sm:block text-[11px] font-medium text-slate-500">Timers &amp; Mobile Widgets</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+        <a href="#dates" data-i18n="navDates" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Dates</a>
+        <a href="#calculator" data-i18n="navCalc" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Calculator</a>
+        <a href="#widgets" data-i18n="navWidgets" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Widget Studio</a>
+        <a href="#guide" data-i18n="navGuide" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Install Guide</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <label for="langSelect" class="sr-only">Language</label>
+        <div class="relative flex items-center">
+          <i data-lucide="languages" class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 pointer-events-none"></i>
+          <select id="langSelect" aria-label="Select language"
+            class="pl-7 pr-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 theme-ring cursor-pointer shadow-sm">
+            <option value="en">🇺🇸 English</option>
+            <option value="pt">🇧🇷 Português</option>
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="hi">🇮🇳 हिन्दी</option>
+            <option value="ur">🇵🇰 اردو</option>
+            <option value="zh">🇨🇳 中文</option>
+            <option value="de">🇩🇪 Deutsch</option>
+          </select>
+        </div>
+        <button id="openCustomModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl theme-grad text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 active:scale-[0.98] transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="newTimer">New Timer</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Open menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileNav" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 flex flex-col gap-1 text-sm font-medium text-slate-700">
+      <a href="#dates" data-i18n="navDates" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100">Upcoming Dates</a>
+      <a href="#calculator" data-i18n="navCalc" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100">Date Calculator</a>
+      <a href="#widgets" data-i18n="navWidgets" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100">Android &amp; iPhone Widgets</a>
+      <a href="#guide" data-i18n="navGuide" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100">Install Guide with Screenshots</a>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+
+    <!-- Hero Section with Live Ticking Seconds -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-10 sm:pt-12 sm:pb-14">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 tick-dot"></span>
+            <span data-i18n="heroBadge">Live Countdown Timer · Seconds Included</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+            <span data-i18n="heroH1Pre">Count down to what matters — down to the</span> <span id="heroAccentWord" data-i18n="heroH1Accent" style="color: var(--accent);">second</span>.
+          </h1>
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-xl">
+            <span data-i18n="heroSub">Track upcoming holidays or your own deadlines with live ticking seconds, calculate exact gaps between dates, and put custom countdown widgets on your Android phone or iPhone.</span>
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#widgets" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl theme-grad text-white font-semibold text-sm shadow-md hover:opacity-95 transition">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              <span data-i18n="heroBtnWidget">Build a Widget</span>
+            </a>
+            <a href="#guide" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 font-semibold text-sm hover:bg-slate-50 transition">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              <span data-i18n="heroBtnGuide">Install Guide</span>
+            </a>
+            <button id="installPwaHeroBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span data-i18n="heroBtnPhone">Add to Phone</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-slate-500 pt-1">
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> <span data-i18n="pillNoAcc">No account required</span></span>
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> <span data-i18n="pillReady">Android &amp; iOS ready</span></span>
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> <span data-i18n="pillLocal">Saved on your device</span></span>
+          </div>
+        </div>
+
+        <!-- Live Featured Countdown Card -->
+        <div class="lg:col-span-6">
+          <div class="rounded-3xl p-6 sm:p-8 text-white theme-grad shadow-xl relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/10 pointer-events-none"></div>
+            <div class="absolute -bottom-16 -left-10 w-52 h-52 rounded-full bg-black/10 pointer-events-none"></div>
+
+            <div class="relative z-10 flex items-start justify-between gap-3 mb-6">
+              <div>
+                <div class="flex items-center gap-2 text-white/85 text-xs font-semibold uppercase tracking-wider mb-1">
+                  <span id="heroEmoji" class="text-lg">🎆</span>
+                  <span id="heroSubtitle">Next Countdown</span>
+                </div>
+                <h2 id="heroTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">New Year's Day</h2>
+                <p id="heroDateLabel" class="text-white/85 text-sm mt-1">Friday, January 1, 2027 · 00:00:00</p>
+              </div>
+              <button id="toggleSecondsHeroBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                <span id="toggleSecondsHeroLabel">Seconds: ON</span>
+              </button>
+            </div>
+
+            <!-- DD HH MM SS Boxes -->
+            <div id="heroTimerGrid" class="relative z-10 grid grid-cols-4 gap-2.5 sm:gap-3.5 mb-6">
+              <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 sm:p-4 text-center border border-white/15">
+                <div id="heroDays" class="text-3xl sm:text-4xl font-extrabold tabular-nums leading-none">00</div>
+                <div data-i18n="lblDays" class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/80 mt-2">Days</div>
+              </div>
+              <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 sm:p-4 text-center border border-white/15">
+                <div id="heroHours" class="text-3xl sm:text-4xl font-extrabold tabular-nums leading-none">00</div>
+                <div data-i18n="lblHours" class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/80 mt-2">Hours</div>
+              </div>
+              <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 sm:p-4 text-center border border-white/15">
+                <div id="heroMinutes" class="text-3xl sm:text-4xl font-extrabold tabular-nums leading-none">00</div>
+                <div data-i18n="lblMinutes" class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/80 mt-2">Minutes</div>
+              </div>
+              <div id="heroSecondsBox" class="bg-white/25 backdrop-blur-sm rounded-2xl p-3 sm:p-4 text-center border border-white/30">
+                <div id="heroSeconds" class="text-3xl sm:text-4xl font-extrabold tabular-nums leading-none">00</div>
+                <div data-i18n="lblSeconds" class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white mt-2">Seconds</div>
+              </div>
+            </div>
+
+            <!-- Progress & Actions -->
+            <div class="relative z-10 space-y-3">
+              <div class="flex items-center justify-between text-xs text-white/90 font-medium">
+                <span id="heroTotalSecondsLabel" class="tabular-nums">Total: 0 seconds left</span>
+                <span id="heroProgressLabel" class="tabular-nums">0% of year passed</span>
+              </div>
+              <div class="h-2 rounded-full bg-black/20 overflow-hidden">
+                <div id="heroProgressBar" class="h-full rounded-full bg-white transition-all duration-500" style="width: 50%"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <div class="flex items-center gap-1.5" id="heroColorDots" aria-label="Theme color">
+                  <!-- Populated by JS -->
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="fullscreenBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition inline-flex items-center gap-1.5">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> <span data-i18n="btnFocus">Focus Mode</span>
+                  </button>
+                  <button id="heroCreateWidgetBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold transition inline-flex items-center gap-1.5">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> <span data-i18n="btnMakeWidget">Make Widget</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: World Events Directory -->
+    <section id="dates" class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-orange-600 mb-1">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            <span id="eventsCountLabel">Global Calendar</span>
+          </div>
+          <h2 data-i18n="secDatesTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">World Events &amp; Holidays</h2>
+          <p data-i18n="secDatesSub" class="text-slate-500 text-sm mt-1">Search holidays, cultural festivals, global sports, space events, and UN observances. Tap any card to load its widget.</p>
+        </div>
+        <div class="relative w-full md:w-72 shrink-0">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="eventsSearchInput" type="search" placeholder="Search Eid, Diwali, World Cup, Eclipse..."
+            class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 theme-ring shadow-sm" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5" id="filterChips">
+        <button type="button" data-filter="all" data-i18n="fAll" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-slate-900 text-white border-slate-900">All Events</button>
+        <button type="button" data-filter="soon" data-i18n="fSoon" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">Within 60 Days</button>
+        <button type="button" data-filter="holiday" data-i18n="fHoliday" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">Holidays &amp; National</button>
+        <button type="button" data-filter="faith" data-i18n="fFaith" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">Faith &amp; Cultural</button>
+        <button type="button" data-filter="sports" data-i18n="fSports" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">Global Sports</button>
+        <button type="button" data-filter="space" data-i18n="fSpace" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">Space &amp; Science</button>
+        <button type="button" data-filter="world" data-i18n="fWorld" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">UN / World Days</button>
+        <button type="button" data-filter="custom" data-i18n="fCustom" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">My Timers</button>
+      </div>
+
+      <div id="eventsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="eventsShowMoreWrap" class="hidden mt-6 text-center">
+        <button id="eventsShowMoreBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 shadow-sm transition">
+          <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          <span id="eventsShowMoreLabel">Show all events</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Section 2: Date Difference Calculator -->
+    <section id="calculator" class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="soft-card p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <h2 data-i18n="secCalcTitle" class="text-2xl font-extrabold tracking-tight text-slate-900">Between Two Dates</h2>
+            <p data-i18n="secCalcSub" class="text-slate-500 text-sm mt-1">Measure the exact gap in days, hours, minutes, seconds, and weekdays.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer select-none">
+            <input id="calcLiveCheck" type="checkbox" checked class="rounded border-slate-300 accent-orange-500 w-4 h-4" />
+            <span data-i18n="calcLive">Live tick from right now</span>
+          </label>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 mb-6">
+          <div>
+            <label for="calcFrom" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5"><span data-i18n="calcFromLbl">From Date &amp; Time</span></label>
+            <input id="calcFrom" type="datetime-local" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-900 theme-ring" />
+          </div>
+          <div>
+            <label for="calcTo" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5"><span data-i18n="calcToLbl">To Date &amp; Time</span></label>
+            <input id="calcTo" type="datetime-local" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-900 theme-ring" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-center">
+            <div id="calcDays" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-1">Days</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-center">
+            <div id="calcWeeks" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-1">Weeks</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-center">
+            <div id="calcWorkdays" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-1">Weekdays</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-center">
+            <div id="calcHours" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-1">Total Hours</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-center">
+            <div id="calcMinutes" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-1">Total Minutes</div>
+          </div>
+          <div class="rounded-2xl p-4 text-center text-white theme-grad">
+            <div id="calcSeconds" class="text-xl sm:text-2xl font-extrabold tabular-nums">0</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-white/90 mt-1">Total Seconds</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p id="calcSummaryLine" class="text-sm text-slate-600 font-medium"></p>
+          <button id="calcMakeWidgetBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span data-i18n="calcBtn">Create Widget for Target Date</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Cross-Platform Widget Studio -->
+    <section id="widgets" class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 data-i18n="secWidgetTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Create Your Widget</h2>
+          <p data-i18n="secWidgetSub" class="text-slate-500 text-sm mt-1">Browsers can't silently drop native widgets onto your home screen for security. Customize yours here, then copy or download it for Android or iPhone.</p>
+        </div>
+        <!-- Platform Switcher -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/70 self-start sm:self-auto">
+          <button type="button" data-platform="android" class="platform-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
+            <i data-lucide="smartphone" class="w-4 h-4"></i> Android
+          </button>
+          <button type="button" data-platform="ios" class="platform-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <i data-lucide="apple" class="w-4 h-4"></i> iPhone (iOS)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Controls + Live Preview -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="soft-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 data-i18n="wPreview" class="font-bold text-slate-900 text-sm">Live Widget Preview</h3>
+              <div class="inline-flex p-0.5 rounded-lg bg-slate-100 text-xs font-semibold">
+                <button type="button" data-size="small" class="size-tab px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm">Small 2×2</button>
+                <button type="button" data-size="medium" class="size-tab px-2.5 py-1 rounded-md text-slate-500">Medium 4×2</button>
+              </div>
+            </div>
+
+            <!-- Simulated Home Screen Preview Backdrop -->
+            <div class="rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-6 flex items-center justify-center min-h-[196px] relative overflow-hidden">
+              <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 20%, #fff 1px, transparent 1px); background-size: 20px 20px;"></div>
+              <div id="widgetPreviewCard" class="relative z-10 rounded-3xl p-4 text-white shadow-2xl transition-all duration-300 w-44 h-44 flex flex-col justify-between" style="background: linear-gradient(135deg, #F97316, #EA580C);">
+                <div class="flex items-center justify-between">
+                  <span id="previewEmoji" class="text-xl">🎆</span>
+                  <span id="previewBadge" class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Android</span>
+                </div>
+                <div>
+                  <div id="previewDaysRow" class="flex items-baseline gap-1">
+                    <span id="previewDays" class="text-4xl font-extrabold tabular-nums leading-none">00</span>
+                    <span class="text-xs font-semibold text-white/85">days</span>
+                  </div>
+                  <div id="previewSubTime" class="ltr-keep text-xs font-mono font-semibold text-white/95 tabular-nums mt-1.5">00h : 00m : 00s</div>
+                </div>
+                <div>
+                  <div id="previewTitle" class="text-xs font-bold truncate">New Year's Day</div>
+                  <div id="previewBarWrap" class="h-1 rounded-full bg-black/20 mt-1.5 overflow-hidden">
+                    <div id="previewBar" class="h-full bg-white rounded-full" style="width: 65%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Controls -->
+            <div class="space-y-3 pt-1">
+              <div>
+                <label for="widgetTitleInput" data-i18n="wEventName" class="block text-xs font-semibold text-slate-600 mb-1">Event Name</label>
+                <input id="widgetTitleInput" type="text" maxlength="40" value="New Year's Day" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium theme-ring" />
+              </div>
+              <div class="grid grid-cols-12 gap-2.5">
+                <div class="col-span-3">
+                  <label for="widgetEmojiInput" data-i18n="wEmoji" class="block text-xs font-semibold text-slate-600 mb-1">Emoji</label>
+                  <input id="widgetEmojiInput" type="text" maxlength="4" value="🎆" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-center theme-ring" />
+                </div>
+                <div class="col-span-9">
+                  <label for="widgetDateInput" data-i18n="wTargetDate" class="block text-xs font-semibold text-slate-600 mb-1">Target Date &amp; Time</label>
+                  <input id="widgetDateInput" type="datetime-local" step="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium theme-ring" />
+                </div>
+              </div>
+              <div>
+                <span data-i18n="wTheme" class="block text-xs font-semibold text-slate-600 mb-1.5">Color Theme</span>
+                <div id="widgetThemeSwatches" class="flex flex-wrap items-center gap-2">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+              <div class="flex items-center gap-4 pt-1">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input id="widgetSecondsToggle" type="checkbox" checked class="rounded accent-orange-500 w-4 h-4" />
+                  <span data-i18n="wIncludeSec">Include seconds</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input id="widgetBarToggle" type="checkbox" checked class="rounded accent-orange-500 w-4 h-4" />
+                  <span data-i18n="wProgBar">Progress bar</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Generated Code & Export -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Android Panel -->
+          <div id="androidPanel" class="soft-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Android Widget Code &amp; Files</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Works with free <strong>KWGT</strong> (home screen widget) or <strong>Web Widget / HTML Viewer</strong> apps.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="downloadAndroidHtmlBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl theme-grad text-white text-xs font-semibold shadow-sm hover:opacity-95 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> <span data-i18n="wDlHtml">Download .html Widget</span>
+                </button>
+                <button id="copyAndroidCodeBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span data-i18n="wCopyFormula">Copy Formula</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub-format toggle -->
+            <div class="flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold">
+              <button type="button" data-android-fmt="kwgt" class="android-fmt-tab px-3 py-1.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200">KWGT Formula</button>
+              <button type="button" data-android-fmt="html" class="android-fmt-tab px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100">Standalone HTML Widget</button>
+              <button type="button" data-android-fmt="json" class="android-fmt-tab px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100">Widget Config JSON</button>
+            </div>
+
+            <pre id="androidCodeOutput" class="rounded-2xl bg-slate-950 text-slate-100 p-4 text-xs font-mono leading-relaxed overflow-x-auto max-h-[340px] border border-slate-800"></pre>
+
+            <div class="rounded-xl bg-amber-50 border border-amber-200/80 p-3.5 text-xs text-amber-900 leading-relaxed flex gap-2.5">
+              <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
+              <span><strong>Tip for live seconds on Android:</strong> Native widgets like KWGT update every second when the screen is active if you set Update Mode to <em>Fast</em> in KWGT settings (uses slightly more battery). For zero-setup every-second ticking, use Chrome's <strong>Add to Home screen</strong> option below.</span>
+            </div>
+          </div>
+
+          <!-- iOS Panel -->
+          <div id="iosPanel" class="hidden soft-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">iPhone Widget Code (Scriptable)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Paste this into the free <strong>Scriptable</strong> app from the App Store to get a real home screen widget.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="downloadIosJsBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold hover:bg-slate-200 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Download .js
+                </button>
+                <button id="copyIosCodeBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl theme-grad text-white text-xs font-semibold shadow-sm hover:opacity-95 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span data-i18n="wCopyIos">Copy Scriptable Code</span>
+                </button>
+              </div>
+            </div>
+
+            <pre id="iosCodeOutput" class="rounded-2xl bg-slate-950 text-slate-100 p-4 text-xs font-mono leading-relaxed overflow-x-auto max-h-[380px] border border-slate-800"></pre>
+
+            <div class="rounded-xl bg-sky-50 border border-sky-200/80 p-3.5 text-xs text-sky-900 leading-relaxed flex gap-2.5">
+              <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-sky-600"></i>
+              <span><strong>Why seconds behave differently on iOS:</strong> Apple limits home screen widgets to periodic refreshes to protect battery life. Opening the script inside Scriptable—or saving this site to your iPhone Home Screen in Safari—shows the timer ticking live every second.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Complete Step-by-Step Guide with Screenshots -->
+    <section id="guide" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 pb-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 data-i18n="secGuideTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Step-by-Step Install Guide</h2>
+          <p data-i18n="secGuideSub" class="text-slate-500 text-sm mt-1">Illustrative screenshots showing how to add timers and widgets directly from your browser. Exact menus may vary slightly by Android or iOS version.</p>
+        </div>
+        <!-- OS Guide Toggle -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/70 self-start sm:self-auto">
+          <button type="button" data-guide-os="android" class="guide-os-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
+            <i data-lucide="smartphone" class="w-4 h-4"></i> Android Phone
+          </button>
+          <button type="button" data-guide-os="ios" class="guide-os-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <i data-lucide="apple" class="w-4 h-4"></i> iPhone (iOS)
+          </button>
+        </div>
+      </div>
+
+      <!-- Method Sub-Tabs -->
+      <div id="guideMethodTabs" class="flex flex-wrap items-center gap-2 mb-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Screenshots & Steps Grid -->
+      <div id="guideStepsContainer" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Quick Comparison Matrix -->
+      <div class="soft-card p-5 sm:p-6 mt-8">
+        <h3 data-i18n="gTableTitle" class="font-bold text-slate-900 text-base mb-3">Which install method should you pick?</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px] tracking-wider">
+                <th class="py-2.5 pr-4 font-semibold">Method</th>
+                <th class="py-2.5 pr-4 font-semibold">Platform</th>
+                <th class="py-2.5 pr-4 font-semibold">Extra App?</th>
+                <th class="py-2.5 pr-4 font-semibold">Live Seconds</th>
+                <th class="py-2.5 font-semibold">Best For</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-slate-900">Browser Home Screen Icon</td>
+                <td class="py-3 pr-4">Android &amp; iPhone</td>
+                <td class="py-3 pr-4 text-emerald-700 font-medium">None</td>
+                <td class="py-3 pr-4">Every second (when opened)</td>
+                <td class="py-3">Fastest setup, zero extra apps</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-slate-900">KWGT Home Screen Widget</td>
+                <td class="py-3 pr-4">Android</td>
+                <td class="py-3 pr-4">KWGT (Free)</td>
+                <td class="py-3 pr-4">Live on home screen</td>
+                <td class="py-3">Always-visible widget on Android</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-slate-900">Standalone HTML Web Widget</td>
+                <td class="py-3 pr-4">Android</td>
+                <td class="py-3 pr-4">Web Widget app</td>
+                <td class="py-3 pr-4">Every second</td>
+                <td class="py-3">Embedding our exact card design</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-slate-900">Scriptable Home Screen Widget</td>
+                <td class="py-3 pr-4">iPhone (iOS)</td>
+                <td class="py-3 pr-4">Scriptable (Free)</td>
+                <td class="py-3 pr-4">Periodic widget refresh</td>
+                <td class="py-3">Native-looking iPhone widget</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-slate-900">iOS Shortcuts</td>
+                <td class="py-3 pr-4">iPhone (iOS)</td>
+                <td class="py-3 pr-4 text-emerald-700 font-medium">Built-in</td>
+                <td class="py-3 pr-4">On tap</td>
+                <td class="py-3">Lock-screen / quick popup check</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-6 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2 font-semibold text-slate-700">
+        <i data-lucide="hourglass" class="w-4 h-4" style="color: var(--accent);"></i>
+        <span data-i18n="footerTxt">DaysLeft · All countdowns calculated locally on your device.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#dates" class="hover:text-slate-900">Dates</a>
+        <a href="#calculator" class="hover:text-slate-900">Calculator</a>
+        <a href="#widgets" class="hover:text-slate-900">Widgets</a>
+        <a href="#guide" class="hover:text-slate-900">Install Guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Custom Timer Modal -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 data-i18n="mTitle" class="text-lg font-extrabold text-slate-900">Create Custom Timer</h3>
+        <button id="closeCustomModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="customTimerForm" class="space-y-3.5">
+        <div>
+          <label for="newTitle" class="block text-xs font-semibold text-slate-600 mb-1">Event Name</label>
+          <input id="newTitle" type="text" required maxlength="40" placeholder="e.g. Summer Vacation, Launch Day" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm theme-ring" />
+        </div>
+        <div class="grid grid-cols-12 gap-3">
+          <div class="col-span-3">
+            <label for="newEmoji" class="block text-xs font-semibold text-slate-600 mb-1">Emoji</label>
+            <input id="newEmoji" type="text" maxlength="4" value="🎯" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-center theme-ring" />
+          </div>
+          <div class="col-span-9">
+            <label for="newDate" class="block text-xs font-semibold text-slate-600 mb-1">Target Date &amp; Time</label>
+            <input id="newDate" type="datetime-local" step="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm theme-ring" />
+          </div>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-slate-600 mb-1.5">Card Color</span>
+          <div id="modalThemeSwatches" class="flex items-center gap-2"></div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancelCustomModalBtn" type="button" data-i18n="mCancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" data-i18n="mSave" class="px-5 py-2 rounded-xl theme-grad text-white text-xs font-bold shadow-sm hover:opacity-95">Save Timer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fullscreen Focus Mode Overlay -->
+  <div id="fullscreenOverlay" class="hidden fixed inset-0 z-50 theme-grad text-white flex flex-col items-center justify-center p-6 text-center">
+    <button id="closeFullscreenBtn" type="button" class="absolute top-6 right-6 p-2.5 rounded-full bg-white/20 hover:bg-white/30 transition" aria-label="Exit focus mode">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <div id="fsEmoji" class="text-6xl mb-4">🎆</div>
+    <h2 id="fsTitle" class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2">New Year's Day</h2>
+    <p id="fsDate" class="text-white/80 text-sm sm:text-base mb-8">Friday, January 1, 2027</p>
+    <div class="grid grid-cols-4 gap-3 sm:gap-6 max-w-2xl w-full">
+      <div class="bg-white/15 backdrop-blur-md rounded-3xl p-4 sm:p-6">
+        <div id="fsDays" class="text-4xl sm:text-7xl font-extrabold tabular-nums">00</div>
+        <div class="text-xs sm:text-sm uppercase tracking-wider text-white/80 mt-2 font-semibold">Days</div>
+      </div>
+      <div class="bg-white/15 backdrop-blur-md rounded-3xl p-4 sm:p-6">
+        <div id="fsHours" class="text-4xl sm:text-7xl font-extrabold tabular-nums">00</div>
+        <div class="text-xs sm:text-sm uppercase tracking-wider text-white/80 mt-2 font-semibold">Hours</div>
+      </div>
+      <div class="bg-white/15 backdrop-blur-md rounded-3xl p-4 sm:p-6">
+        <div id="fsMinutes" class="text-4xl sm:text-7xl font-extrabold tabular-nums">00</div>
+        <div class="text-xs sm:text-sm uppercase tracking-wider text-white/80 mt-2 font-semibold">Min</div>
+      </div>
+      <div class="bg-white/25 backdrop-blur-md rounded-3xl p-4 sm:p-6 border border-white/30">
+        <div id="fsSeconds" class="text-4xl sm:text-7xl font-extrabold tabular-nums">00</div>
+        <div class="text-xs sm:text-sm uppercase tracking-wider text-white mt-2 font-semibold">Sec</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Copied!</span>
+  </div>
+
+  <script>
+    (() => {
+      const THEMES = {
+        orange:   { name: 'Orange',   a: '#F97316', b: '#EA580C', soft: '#FFF7ED', border: '#FED7AA' },
+        purple:   { name: 'Purple',   a: '#8B5CF6', b: '#6D28D9', soft: '#F5F3FF', border: '#DDD6FE' },
+        green:    { name: 'Green',    a: '#10B981', b: '#059669', soft: '#ECFDF5', border: '#A7F3D0' },
+        pink:     { name: 'Pink',     a: '#EC4899', b: '#BE185D', soft: '#FDF2F8', border: '#FBCFE8' },
+        blue:     { name: 'Blue',     a: '#3B82F6', b: '#1D4ED8', soft: '#EFF6FF', border: '#BFDBFE' },
+        midnight: { name: 'Midnight', a: '#334155', b: '#0F172A', soft: '#F1F5F9', border: '#CBD5E1' },
+      };
+
+      const STORAGE_KEY = 'daysleft_custom_events_v1';
+
+      const LANG_STORAGE_KEY = 'daysleft_lang_v1';
+      const LOCALE_MAP = { en: 'en-US', pt: 'pt-BR', ar: 'ar-SA', hi: 'hi-IN', ur: 'ur-PK', zh: 'zh-CN', de: 'de-DE' };
+      const I18N = {
+        en: {
+          tagline: 'Timers & Mobile Widgets', navDates: 'Dates', navCalc: 'Calculator', navWidgets: 'Widget Studio', navGuide: 'Install Guide', newTimer: 'New Timer',
+          heroBadge: 'Live Countdown Timer · Seconds Included', heroH1Pre: 'Count down to what matters — down to the', heroH1Accent: 'second',
+          heroSub: 'Track upcoming holidays or your own deadlines with live ticking seconds, calculate exact gaps between dates, and put custom countdown widgets on your Android phone or iPhone.',
+          heroBtnWidget: 'Build a Widget', heroBtnGuide: 'Install Guide', heroBtnPhone: 'Add to Phone',
+          pillNoAcc: 'No account required', pillReady: 'Android & iOS ready', pillLocal: 'Saved on your device',
+          lblDays: 'Days', lblHours: 'Hours', lblMinutes: 'Minutes', lblSeconds: 'Seconds',
+          btnFocus: 'Focus Mode', btnMakeWidget: 'Make Widget', secOn: 'Seconds: ON', secOff: 'Seconds: OFF',
+          liveCd: 'Live Countdown', elapsed: 'Elapsed Time',
+          secDatesTitle: 'World Events & Holidays', secDatesSub: 'Search holidays, cultural festivals, global sports, space events, and UN observances. Tap any card to load its widget.',
+          searchPh: 'Search Eid, Diwali, World Cup, Eclipse...',
+          fAll: 'All Events', fSoon: 'Within 60 Days', fHoliday: 'Holidays & National', fFaith: 'Faith & Cultural', fSports: 'Global Sports', fSpace: 'Space & Science', fWorld: 'UN / World Days', fCustom: 'My Timers',
+          showAll: 'Show all {n} events', showLess: 'Show fewer events', daysLeft: 'days', daysAgo: 'days ago', tapLoad: 'Tap to load widget', customize: 'Customize',
+          secCalcTitle: 'Between Two Dates', secCalcSub: 'Measure the exact gap in days, hours, minutes, seconds, and weekdays.',
+          calcLive: 'Live tick from right now', calcFromLbl: 'From Date & Time', calcToLbl: 'To Date & Time', calcBtn: 'Create Widget for Target Date',
+          secWidgetTitle: 'Create Your Widget', secWidgetSub: 'Browsers can\'t silently drop native widgets onto your home screen for security. Customize yours here, then copy or download it for Android or iPhone.',
+          wPreview: 'Live Widget Preview', wEventName: 'Event Name', wEmoji: 'Emoji', wTargetDate: 'Target Date & Time', wTheme: 'Color Theme',
+          wIncludeSec: 'Include seconds', wProgBar: 'Progress bar', wDlHtml: 'Download .html Widget', wCopyFormula: 'Copy Formula', wCopyIos: 'Copy Scriptable Code',
+          secGuideTitle: 'Step-by-Step Install Guide', secGuideSub: 'Illustrative screenshots showing how to add timers and widgets directly from your browser. Exact menus may vary slightly by Android or iOS version.',
+          gTableTitle: 'Which install method should you pick?', mTitle: 'Create Custom Timer', mCancel: 'Cancel', mSave: 'Save Timer',
+          footerTxt: 'DaysLeft · All countdowns calculated locally on your device.', worldEventsCount: '{n} World Events', singleEventCount: '1 Event'
+        },
+        pt: {
+          tagline: 'Cronômetros e Widgets', navDates: 'Datas', navCalc: 'Calculadora', navWidgets: 'Criar Widget', navGuide: 'Guia', newTimer: 'Novo Timer',
+          heroBadge: 'Contagem ao Vivo · Com Segundos', heroH1Pre: 'Conte o tempo para o que importa — até o', heroH1Accent: 'segundo',
+          heroSub: 'Acompanhe feriados e prazos com segundos ao vivo, calcule diferenças entre datas e crie widgets para Android e iPhone.',
+          heroBtnWidget: 'Criar Widget', heroBtnGuide: 'Guia com Imagens', heroBtnPhone: 'Adicionar ao Celular',
+          pillNoAcc: 'Sem cadastro', pillReady: 'Pronto para Android e iOS', pillLocal: 'Salvo no seu aparelho',
+          lblDays: 'Dias', lblHours: 'Horas', lblMinutes: 'Minutos', lblSeconds: 'Segundos',
+          btnFocus: 'Modo Foco', btnMakeWidget: 'Criar Widget', secOn: 'Segundos: ON', secOff: 'Segundos: OFF',
+          liveCd: 'Contagem ao Vivo', elapsed: 'Tempo Decorrido',
+          secDatesTitle: 'Eventos Mundiais e Feriados', secDatesSub: 'Pesquise feriados, festivais culturais, esportes globais, astronomia e datas da ONU. Toque em um cartão para criar o widget.',
+          searchPh: 'Buscar Natal, Eid, Diwali, Copa...',
+          fAll: 'Todos', fSoon: 'Próximos 60 Dias', fHoliday: 'Feriados', fFaith: 'Fé e Cultura', fSports: 'Esportes', fSpace: 'Espaço e Ciência', fWorld: 'Dias da ONU', fCustom: 'Meus Timers',
+          showAll: 'Mostrar todos os {n} eventos', showLess: 'Mostrar menos', daysLeft: 'dias', daysAgo: 'dias atrás', tapLoad: 'Toque para carregar widget', customize: 'Personalizar',
+          secCalcTitle: 'Entre Duas Datas', secCalcSub: 'Calcule a diferença exata em dias, horas, minutos, segundos e dias úteis.',
+          calcLive: 'Atualizar a partir de agora', calcFromLbl: 'De (Data e Hora)', calcToLbl: 'Até (Data e Hora)', calcBtn: 'Criar Widget para esta Data',
+          secWidgetTitle: 'Crie seu Widget', secWidgetSub: 'Por segurança, navegadores não instalam widgets sozinhos. Personalize aqui e copie ou baixe para Android ou iPhone.',
+          wPreview: 'Prévia ao Vivo', wEventName: 'Nome do Evento', wEmoji: 'Emoji', wTargetDate: 'Data e Hora', wTheme: 'Cor do Tema',
+          wIncludeSec: 'Incluir segundos', wProgBar: 'Barra de progresso', wDlHtml: 'Baixar Widget .html', wCopyFormula: 'Copiar Fórmula', wCopyIos: 'Copiar Código Scriptable',
+          secGuideTitle: 'Passo a Passo com Imagens', secGuideSub: 'Capturas ilustrativas mostrando como instalar timers e widgets direto do navegador no Android e iPhone.',
+          gTableTitle: 'Qual método escolher?', mTitle: 'Criar Timer Personalizado', mCancel: 'Cancelar', mSave: 'Salvar Timer',
+          footerTxt: 'DaysLeft · Datas calculadas localmente no seu aparelho.', worldEventsCount: '{n} Eventos Mundiais', singleEventCount: '1 Evento'
+        },
+        ar: {
+          tagline: 'عدادات وودجت الجوال', navDates: 'التواريخ', navCalc: 'الحاسبة', navWidgets: 'صانع الودجت', navGuide: 'دليل التثبيت', newTimer: 'عداد جديد',
+          heroBadge: 'عداد تنازلي مباشر · مع الثواني', heroH1Pre: 'عدّ تنازليًا لما يهمك — حتى', heroH1Accent: 'الثانية',
+          heroSub: 'تابع الأعياد والمناسبات العالمية بالثواني الحية، واحسب الفرق بين تاريخين، وأضف ودجت مخصصًا لهاتف أندرويد أو آيفون.',
+          heroBtnWidget: 'صمم ودجت', heroBtnGuide: 'دليل التثبيت', heroBtnPhone: 'أضف للهاتف',
+          pillNoAcc: 'بدون حساب', pillReady: 'لأندرويد وآيفون', pillLocal: 'محفوظ على جهازك',
+          lblDays: 'أيام', lblHours: 'ساعات', lblMinutes: 'دقائق', lblSeconds: 'ثوانٍ',
+          btnFocus: 'وضع التركيز', btnMakeWidget: 'إنشاء ودجت', secOn: 'الثواني: تشغيل', secOff: 'الثواني: إيقاف',
+          liveCd: 'العد التنازلي المباشر', elapsed: 'الوقت المنقضي',
+          secDatesTitle: 'الأحداث والأعياد العالمية', secDatesSub: 'ابحث عن الأعياد، المهرجانات الثقافية، البطولات الرياضية، الأحداث الفلكية وأيام الأمم المتحدة.',
+          searchPh: 'ابحث عن رمضان، العيد، كأس العالم، كسوف...',
+          fAll: 'الكل', fSoon: 'خلال 60 يومًا', fHoliday: 'عطل وطنية', fFaith: 'دينية وثقافية', fSports: 'رياضة عالمية', fSpace: 'الفضاء والعلوم', fWorld: 'أيام عالمية', fCustom: 'عداداتي',
+          showAll: 'عرض جميع الأحداث ({n})', showLess: 'عرض أقل', daysLeft: 'يوم', daysAgo: 'يوم مضى', tapLoad: 'اضغط لتحميل الودجت', customize: 'تخصيص',
+          secCalcTitle: 'الفرق بين تاريخين', secCalcSub: 'احسب المدة الدقيقة بالأيام والساعات والدقائق والثواني وأيام العمل.',
+          calcLive: 'تحديث مباشر من الآن', calcFromLbl: 'من تاريخ ووقت', calcToLbl: 'إلى تاريخ ووقت', calcBtn: 'إنشاء ودجت لهذا التاريخ',
+          secWidgetTitle: 'اصنع الودجت الخاص بك', secWidgetSub: 'لأسباب أمنية لا تسمح المتصفحات بتثبيت الودجت تلقائيًا. خصص تصميمك هنا ثم انسخه أو حمّله لأندرويد وآيفون.',
+          wPreview: 'معاينة مباشرة للودجت', wEventName: 'اسم الحدث', wEmoji: 'إيموجي', wTargetDate: 'التاريخ والوقت', wTheme: 'اللون',
+          wIncludeSec: 'تضمين الثواني', wProgBar: 'شريط التقدم', wDlHtml: 'تحميل ودجت .html', wCopyFormula: 'نسخ الصيغة', wCopyIos: 'نسخ كود Scriptable',
+          secGuideTitle: 'دليل التثبيت بالصور خطوة بخطوة', secGuideSub: 'لقطات شاشة توضيحية لإضافة العدادات والودجت مباشرة من المتصفح على أندرويد وآيفون.',
+          gTableTitle: 'أي طريقة تناسبك؟', mTitle: 'إنشاء عداد مخصص', mCancel: 'إلغاء', mSave: 'حفظ العداد',
+          footerTxt: 'DaysLeft · جميع التواريخ تُحسب محليًا على جهازك.', worldEventsCount: '{n} حدث عالمي', singleEventCount: 'حدث واحد'
+        },
+        hi: {
+          tagline: 'टाइमर और मोबाइल विजेट', navDates: 'तिथियाँ', navCalc: 'कैलकुलेटर', navWidgets: 'विजेट स्टूडियो', navGuide: 'इंस्टॉल गाइड', newTimer: 'नया टाइमर',
+          heroBadge: 'लाइव काउंटडाउन · सेकंड सहित', heroH1Pre: 'जो मायने रखता है उसका इंतज़ार करें — हर', heroH1Accent: 'सेकंड',
+          heroSub: 'लाइव सेकंड के साथ दुनिया भर के त्योहारों और डेडलाइन को ट्रैक करें, तारीखों के बीच का अंतर निकालें और Android व iPhone विजेट बनाएँ।',
+          heroBtnWidget: 'विजेट बनाएँ', heroBtnGuide: 'इंस्टॉल गाइड', heroBtnPhone: 'फोन में जोड़ें',
+          pillNoAcc: 'कोई अकाउंट नहीं', pillReady: 'Android और iOS तैयार', pillLocal: 'आपके डिवाइस पर सेव',
+          lblDays: 'दिन', lblHours: 'घंटे', lblMinutes: 'मिनट', lblSeconds: 'सेकंड',
+          btnFocus: 'फोकस मोड', btnMakeWidget: 'विजेट बनाएँ', secOn: 'सेकंड: चालू', secOff: 'सेकंड: बंद',
+          liveCd: 'लाइव काउंटडाउन', elapsed: 'बीता हुआ समय',
+          secDatesTitle: 'विश्व के आयोजन और त्योहार', secDatesSub: 'त्योहार, सांस्कृतिक पर्व, खेल, अंतरिक्ष घटनाएँ और UN दिवस खोजें। किसी भी कार्ड पर टैप करें।',
+          searchPh: 'दीवाली, ईद, होली, वर्ल्ड कप खोजें...',
+          fAll: 'सभी', fSoon: '60 दिनों में', fHoliday: 'छुट्टियाँ', fFaith: 'धार्मिक व सांस्कृतिक', fSports: 'खेल', fSpace: 'अंतरिक्ष व विज्ञान', fWorld: 'विश्व दिवस', fCustom: 'मेरे टाइमर',
+          showAll: 'सभी {n} इवेंट दिखाएँ', showLess: 'कम दिखाएँ', daysLeft: 'दिन', daysAgo: 'दिन पहले', tapLoad: 'विजेट लोड करने के लिए टैप करें', customize: 'कस्टमाइज़',
+          secCalcTitle: 'दो तारीखों के बीच', secCalcSub: 'दिन, घंटे, मिनट, सेकंड और कार्यदिवसों में सटीक अंतर देखें।',
+          calcLive: 'अभी से लाइव गिनें', calcFromLbl: 'कब से (तारीख और समय)', calcToLbl: 'कब तक (तारीख और समय)', calcBtn: 'इस तारीख के लिए विजेट बनाएँ',
+          secWidgetTitle: 'अपना विजेट बनाएँ', secWidgetSub: 'सुरक्षा कारणों से ब्राउज़र अपने आप विजेट इंस्टॉल नहीं कर सकता। यहाँ डिज़ाइन करें और Android या iPhone के लिए कॉपी/डाउनलोड करें।',
+          wPreview: 'लाइव विजेट प्रीव्यू', wEventName: 'इवेंट का नाम', wEmoji: 'इमोजी', wTargetDate: 'लक्ष्य तारीख व समय', wTheme: 'रंग थीम',
+          wIncludeSec: 'सेकंड शामिल करें', wProgBar: 'प्रोग्रेस बार', wDlHtml: 'डाउनलोड .html विजेट', wCopyFormula: 'फ़ॉर्मूला कॉपी करें', wCopyIos: 'Scriptable कोड कॉपी करें',
+          secGuideTitle: 'स्क्रीनशॉट सहित इंस्टॉल गाइड', secGuideSub: 'ब्राउज़र से सीधे Android और iPhone पर टाइमर और विजेट जोड़ने के चरण।',
+          gTableTitle: 'कौन-सा तरीका चुनें?', mTitle: 'कस्टम टाइमर बनाएँ', mCancel: 'रद्द करें', mSave: 'सेव करें',
+          footerTxt: 'DaysLeft · सभी गणनाएँ आपके डिवाइस पर होती हैं।', worldEventsCount: '{n} विश्व आयोजन', singleEventCount: '1 आयोजन'
+        },
+        ur: {
+          tagline: 'ٹائمر اور موبائل وجیٹس', navDates: 'تاریخیں', navCalc: 'کیلکولیٹر', navWidgets: 'وجیٹ اسٹوڈیو', navGuide: 'انسٹال گائیڈ', newTimer: 'نیا ٹائمر',
+          heroBadge: 'لائیو کاؤنٹ ڈاؤن · سیکنڈز سمیت', heroH1Pre: 'اہم لمحوں کا انتظار کریں — ہر', heroH1Accent: 'سیکنڈ',
+          heroSub: 'لائیو سیکنڈز کے ساتھ دنیا بھر کے تہواروں اور ڈیڈ لائنز کو ٹریک کریں، دو تاریخوں کا فرق معلوم کریں اور اینڈرائیڈ و آئی فون وجیٹ بنائیں۔',
+          heroBtnWidget: 'وجیٹ بنائیں', heroBtnGuide: 'انسٹال گائیڈ', heroBtnPhone: 'فون میں شامل کریں',
+          pillNoAcc: 'بغیر اکاؤنٹ', pillReady: 'اینڈرائیڈ اور آئی او ایس', pillLocal: 'آپ کے آلے پر محفوظ',
+          lblDays: 'دن', lblHours: 'گھنٹے', lblMinutes: 'منٹ', lblSeconds: 'سیکنڈز',
+          btnFocus: 'فوکس موڈ', btnMakeWidget: 'وجیٹ بنائیں', secOn: 'سیکنڈز: آن', secOff: 'سیکنڈز: آف',
+          liveCd: 'لائیو کاؤنٹ ڈاؤن', elapsed: 'گزرا ہوا وقت',
+          secDatesTitle: 'عالمی ایونٹس اور تہوار', secDatesSub: 'تہوار، ثقافتی ایونٹس، کھیل، فلکیاتی واقعات اور اقوام متحدہ کے دن تلاش کریں۔',
+          searchPh: 'رمضان، عید، ورلڈ کپ، گرہن تلاش کریں...',
+          fAll: 'سب', fSoon: '60 دن کے اندر', fHoliday: 'قومی تعطیلات', fFaith: 'مذہبی و ثقافتی', fSports: 'کھیل', fSpace: 'خلا و سائنس', fWorld: 'عالمی دن', fCustom: 'میرے ٹائمر',
+          showAll: 'تمام {n} ایونٹس دیکھیں', showLess: 'کم دکھائیں', daysLeft: 'دن', daysAgo: 'دن پہلے', tapLoad: 'وجیٹ لوڈ کرنے کے لیے ٹیپ کریں', customize: 'تخصیص',
+          secCalcTitle: 'دو تاریخوں کا فرق', secCalcSub: 'دن، گھنٹوں، منٹ، سیکنڈز اور کاروباری دنوں میں درست فرق جانیں۔',
+          calcLive: 'ابھی سے لائیو چلائیں', calcFromLbl: 'شروع کی تاریخ و وقت', calcToLbl: 'آخری تاریخ و وقت', calcBtn: 'اس تاریخ کا وجیٹ بنائیں',
+          secWidgetTitle: 'اپنا وجیٹ بنائیں', secWidgetSub: 'سیکیورٹی کی وجہ سے براؤزر خود بخود وجیٹ نہیں لگاتا۔ یہاں بنائیں اور اینڈرائیڈ یا آئی فون کے لیے کاپی یا ڈاؤن لوڈ کریں۔',
+          wPreview: 'لائیو وجیٹ پریویو', wEventName: 'ایونٹ کا نام', wEmoji: 'ایموجی', wTargetDate: 'تاریخ و وقت', wTheme: 'رنگ تھیم',
+          wIncludeSec: 'سیکنڈز شامل کریں', wProgBar: 'پراگریس بار', wDlHtml: 'ڈاؤن لوڈ .html وجیٹ', wCopyFormula: 'فارمولا کاپی کریں', wCopyIos: 'Scriptable کوڈ کاپی کریں',
+          secGuideTitle: 'اسکرین شاٹس کے ساتھ انسٹال گائیڈ', secGuideSub: 'براؤزر سے براہ راست اینڈرائیڈ اور آئی فون پر ٹائمر اور وجیٹ لگانے کا طریقہ۔',
+          gTableTitle: 'کون سا طریقہ بہتر ہے؟', mTitle: 'نیا ٹائمر بنائیں', mCancel: 'منسوخ', mSave: 'محفوظ کریں',
+          footerTxt: 'DaysLeft · تمام حساب کتاب آپ کے آلے پر ہوتا ہے۔', worldEventsCount: '{n} عالمی ایونٹس', singleEventCount: '1 ایونٹ'
+        },
+        zh: {
+          tagline: '倒计时与手机小组件', navDates: '日期', navCalc: '计算器', navWidgets: '小组件工坊', navGuide: '安装指南', newTimer: '新建倒计时',
+          heroBadge: '实时倒计时 · 精确到秒', heroH1Pre: '倒数重要时刻 — 精确到', heroH1Accent: '秒',
+          heroSub: '实时按秒追踪全球节日与重要日程，计算日期间隔，并生成适用于 Android 和 iPhone 的桌面小组件。',
+          heroBtnWidget: '制作小组件', heroBtnGuide: '图文安装指南', heroBtnPhone: '添加到手机',
+          pillNoAcc: '无需注册', pillReady: '支持 Android / iOS', pillLocal: '本地保存',
+          lblDays: '天', lblHours: '时', lblMinutes: '分', lblSeconds: '秒',
+          btnFocus: '专注模式', btnMakeWidget: '制作小组件', secOn: '秒数：开', secOff: '秒数：关',
+          liveCd: '实时倒计时', elapsed: '已过去',
+          secDatesTitle: '全球节日与大事件', secDatesSub: '搜索节日、文化庆典、国际体育、天文奇观及联合国纪念日，点击卡片即可生成小组件。',
+          searchPh: '搜索春节、开斋节、世界杯、日食...',
+          fAll: '全部', fSoon: '60天内', fHoliday: '法定节日', fFaith: '宗教文化', fSports: '国际体育', fSpace: '天文科学', fWorld: '世界日', fCustom: '我的计时',
+          showAll: '展开全部 {n} 个事件', showLess: '收起', daysLeft: '天', daysAgo: '天前', tapLoad: '点击加载小组件', customize: '自定义',
+          secCalcTitle: '日期间隔计算器', secCalcSub: '精确计算两个日期之间的天数、小时、分钟、秒数和工作日。',
+          calcLive: '从此刻实时跳动', calcFromLbl: '开始日期与时间', calcToLbl: '目标日期与时间', calcBtn: '为目标日期创建小组件',
+          secWidgetTitle: '创建你的小组件', secWidgetSub: '出于安全限制，浏览器无法自动添加原生小组件。在此定制后，复制或下载至 Android 或 iPhone。',
+          wPreview: '小组件实时预览', wEventName: '事件名称', wEmoji: '表情符号', wTargetDate: '目标日期与时间', wTheme: '配色主题',
+          wIncludeSec: '显示秒数', wProgBar: '进度条', wDlHtml: '下载 .html 小组件', wCopyFormula: '复制公式', wCopyIos: '复制 Scriptable 代码',
+          secGuideTitle: '分步图文安装指南', secGuideSub: '通过示意图了解如何直接从浏览器将倒计时和小组件添加到 Android 和 iPhone。',
+          gTableTitle: '该选择哪种方式？', mTitle: '创建自定义倒计时', mCancel: '取消', mSave: '保存',
+          footerTxt: 'DaysLeft · 所有日期均在您的设备本地计算。', worldEventsCount: '{n} 个全球事件', singleEventCount: '1 个事件'
+        },
+        de: {
+          tagline: 'Timer & Handy-Widgets', navDates: 'Termine', navCalc: 'Rechner', navWidgets: 'Widget-Studio', navGuide: 'Anleitung', newTimer: 'Neuer Timer',
+          heroBadge: 'Live-Countdown · Mit Sekunden', heroH1Pre: 'Zähle herunter, was zählt — bis auf die', heroH1Accent: 'Sekunde',
+          heroSub: 'Verfolge Feiertage und Termine sekundengenau, berechne Zeitspannen zwischen Daten und erstelle Widgets für Android und iPhone.',
+          heroBtnWidget: 'Widget erstellen', heroBtnGuide: 'Anleitung', heroBtnPhone: 'Aufs Handy',
+          pillNoAcc: 'Kein Konto nötig', pillReady: 'Android & iOS bereit', pillLocal: 'Lokal gespeichert',
+          lblDays: 'Tage', lblHours: 'Stunden', lblMinutes: 'Minuten', lblSeconds: 'Sekunden',
+          btnFocus: 'Fokus-Modus', btnMakeWidget: 'Widget bauen', secOn: 'Sekunden: AN', secOff: 'Sekunden: AUS',
+          liveCd: 'Live-Countdown', elapsed: 'Vergangene Zeit',
+          secDatesTitle: 'Weltereignisse & Feiertage', secDatesSub: 'Suche nach Feiertagen, Festen, Sportevents, Astronomie und UN-Tagen. Tippe auf eine Karte für das Widget.',
+          searchPh: 'Suche Eid, Diwali, WM, Finsternis...',
+          fAll: 'Alle', fSoon: 'Nächste 60 Tage', fHoliday: 'Feiertage', fFaith: 'Glaube & Kultur', fSports: 'Weltsport', fSpace: 'Weltraum', fWorld: 'UN-Tage', fCustom: 'Meine Timer',
+          showAll: 'Alle {n} Events anzeigen', showLess: 'Weniger anzeigen', daysLeft: 'Tage', daysAgo: 'Tage her', tapLoad: 'Tippen für Widget', customize: 'Anpassen',
+          secCalcTitle: 'Zwischen zwei Daten', secCalcSub: 'Berechne die genaue Spanne in Tagen, Stunden, Minuten, Sekunden und Werktagen.',
+          calcLive: 'Ab jetzt live zählen', calcFromLbl: 'Von Datum & Uhrzeit', calcToLbl: 'Bis Datum & Uhrzeit', calcBtn: 'Widget für Zieldatum erstellen',
+          secWidgetTitle: 'Dein Widget erstellen', secWidgetSub: 'Aus Sicherheitsgründen dürfen Browser keine nativen Widgets allein installieren. Hier anpassen und für Android oder iPhone kopieren.',
+          wPreview: 'Live-Vorschau', wEventName: 'Event-Name', wEmoji: 'Emoji', wTargetDate: 'Zieldatum & Uhrzeit', wTheme: 'Farbthema',
+          wIncludeSec: 'Sekunden anzeigen', wProgBar: 'Fortschrittsbalken', wDlHtml: '.html-Widget laden', wCopyFormula: 'Formel kopieren', wCopyIos: 'Scriptable-Code kopieren',
+          secGuideTitle: 'Schritt-für-Schritt-Anleitung', secGuideSub: 'Anschauliche Screenshots, wie du Timer und Widgets direkt aus dem Browser auf Android und iPhone hinzufügst.',
+          gTableTitle: 'Welche Methode passt?', mTitle: 'Eigenen Timer erstellen', mCancel: 'Abbrechen', mSave: 'Speichern',
+          footerTxt: 'DaysLeft · Alle Daten werden lokal berechnet.', worldEventsCount: '{n} Weltereignisse', singleEventCount: '1 Ereignis'
+        }
+      };
+
+      function loadLang() {
+        try {
+          const saved = localStorage.getItem(LANG_STORAGE_KEY);
+          return (saved && I18N[saved]) ? saved : 'en';
+        } catch (e) { return 'en'; }
+      }
+
+      let currentLang = loadLang();
+
+      function t(key, vars = {}) {
+        const dict = I18N[currentLang] || I18N.en;
+        let str = dict[key] || I18N.en[key] || key;
+        Object.entries(vars).forEach(([k, v]) => { str = str.replace(`{${k}}`, v); });
+        return str;
+      }
+
+      function applyLanguage(lang) {
+        if (!I18N[lang]) return;
+        currentLang = lang;
+        try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) {}
+        document.documentElement.lang = lang;
+        document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+        const sel = document.getElementById('langSelect');
+        if (sel) sel.value = lang;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          el.textContent = t(el.dataset.i18n);
+        });
+        const searchEl = document.getElementById('eventsSearchInput');
+        if (searchEl) searchEl.placeholder = t('searchPh');
+        document.getElementById('toggleSecondsHeroLabel').textContent = showSecondsHero ? t('secOn') : t('secOff');
+        renderEventsGrid();
+        updateLiveTicks();
+      }
+
+
+      function pad(n) {
+        return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+      }
+
+      function nextOccurrence(month, day, hour = 0, minute = 0) {
+        const now = new Date();
+        let d = new Date(now.getFullYear(), month - 1, day, hour, minute, 0);
+        if (d.getTime() <= now.getTime()) {
+          d = new Date(now.getFullYear() + 1, month - 1, day, hour, minute, 0);
+        }
+        return d.getTime();
+      }
+
+      function toDatetimeLocal(ts) {
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function formatNiceDate(ts) {
+        const d = new Date(ts);
+        return d.toLocaleString(LOCALE_MAP[currentLang] || 'en-US', {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+      }
+
+      function formatShortDate(ts) {
+        const d = new Date(ts);
+        return d.toLocaleDateString(LOCALE_MAP[currentLang] || 'en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function computeParts(targetTs, nowTs = Date.now()) {
+        const diffMs = targetTs - nowTs;
+        const past = diffMs < 0;
+        const absSec = Math.floor(Math.abs(diffMs) / 1000);
+        const days = Math.floor(absSec / 86400);
+        const hours = Math.floor((absSec % 86400) / 3600);
+        const minutes = Math.floor((absSec % 3600) / 60);
+        const seconds = absSec % 60;
+        // Rough year progress toward event
+        const yearPct = past ? 100 : Math.max(2, Math.min(99, Math.round((1 - Math.min(days, 365) / 365) * 100)));
+        return { diffMs, past, totalSec: absSec, days, hours, minutes, seconds, yearPct };
+      }
+
+      function fixed2027(month, day, hour = 0, minute = 0) {
+        return new Date(2027, month - 1, day, hour, minute, 0).getTime();
+      }
+
+      const KIND_META = {
+        holiday: { label: 'Holiday',          cls: 'bg-orange-50 text-orange-700 border-orange-200' },
+        faith:   { label: 'Faith & Cultural', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+        sports:  { label: 'Global Sports',    cls: 'bg-blue-50 text-blue-700 border-blue-200' },
+        space:   { label: 'Space & Science',  cls: 'bg-slate-100 text-slate-700 border-slate-300' },
+        world:   { label: 'UN / World Day',   cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        custom:  { label: 'My Timer',         cls: 'bg-pink-50 text-pink-700 border-pink-200' },
+      };
+
+      function buildDefaultHolidays() {
+        return [
+          // Holidays & National Days
+          { id: 'new_year',        title: "New Year's Day",                emoji: '🎆', target: nextOccurrence(1, 1),   theme: 'orange',   kind: 'holiday', region: 'Global' },
+          { id: 'makar_sankranti', title: 'Makar Sankranti / Pongal',      emoji: '🪁', target: fixed2027(1, 15),       theme: 'orange',   kind: 'faith',   region: 'India' },
+          { id: 'australia_day',   title: 'Australia Day',                 emoji: '🇦🇺', target: nextOccurrence(1, 26),  theme: 'blue',     kind: 'holiday', region: 'Australia' },
+          { id: 'valentines',      title: "Valentine's Day",               emoji: '💖', target: nextOccurrence(2, 14),  theme: 'pink',     kind: 'holiday', region: 'Global' },
+          { id: 'saudi_founding',  title: 'Saudi Founding Day',            emoji: '🇸🇦', target: fixed2027(2, 22),       theme: 'green',    kind: 'holiday', region: 'Saudi Arabia' },
+          { id: 'st_patricks',     title: "St. Patrick's Day",             emoji: '☘️', target: nextOccurrence(3, 17),  theme: 'green',    kind: 'holiday', region: 'Ireland / Global' },
+          { id: 'may_day',         title: 'International Labour Day',      emoji: '🛠️', target: nextOccurrence(5, 1),   theme: 'blue',     kind: 'holiday', region: 'Global' },
+          { id: 'cinco_de_mayo',   title: 'Cinco de Mayo',                 emoji: '🌮', target: nextOccurrence(5, 5),   theme: 'green',    kind: 'holiday', region: 'Mexico / USA' },
+          { id: 'juneteenth',      title: 'Juneteenth',                    emoji: '✊', target: nextOccurrence(6, 19),  theme: 'purple',   kind: 'holiday', region: 'USA' },
+          { id: 'canada_day',      title: 'Canada Day',                    emoji: '🇨🇦', target: nextOccurrence(7, 1),   theme: 'pink',     kind: 'holiday', region: 'Canada' },
+          { id: 'us_indep',        title: 'Independence Day (USA)',        emoji: '🇺🇸', target: nextOccurrence(7, 4),   theme: 'blue',     kind: 'holiday', region: 'USA' },
+          { id: 'bastille_day',    title: 'Bastille Day',                  emoji: '🇫🇷', target: nextOccurrence(7, 14),  theme: 'blue',     kind: 'holiday', region: 'France' },
+          { id: 'saudi_national',  title: 'Saudi National Day',            emoji: '🇸🇦', target: nextOccurrence(9, 23),  theme: 'green',    kind: 'holiday', region: 'Saudi Arabia' },
+          { id: 'china_national',  title: 'China National Day',            emoji: '🇨🇳', target: fixed2027(10, 1),       theme: 'orange',   kind: 'holiday', region: 'China' },
+          { id: 'halloween',       title: 'Halloween',                     emoji: '🎃', target: nextOccurrence(10, 31), theme: 'purple',   kind: 'holiday', region: 'Global' },
+          { id: 'christmas',       title: 'Christmas Day',                 emoji: '🎄', target: nextOccurrence(12, 25), theme: 'green',    kind: 'holiday', region: 'Global' },
+          { id: 'boxing_day',      title: 'Boxing Day',                    emoji: '🎁', target: nextOccurrence(12, 26), theme: 'blue',     kind: 'holiday', region: 'UK / Commonwealth' },
+          { id: 'next_yearend',    title: "New Year's Eve",                emoji: '🥂', target: nextOccurrence(12, 31, 23, 59), theme: 'midnight', kind: 'holiday', region: 'Global' },
+
+          // Faith & Cultural Festivals (2027 verified dates)
+          { id: 'tu_bishvat',      title: 'Tu BiShvat',                    emoji: '🌳', target: fixed2027(1, 22, 18),   theme: 'green',    kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'cny_2027',        title: 'Chinese New Year (Year of the Goat)', emoji: '🧧', target: fixed2027(2, 6),  theme: 'orange',   kind: 'faith',   region: 'China / East Asia' },
+          { id: 'ramadan_2027',    title: 'Ramadan Begins (Tentative)',    emoji: '🌙', target: fixed2027(2, 8),        theme: 'purple',   kind: 'faith',   region: 'Islamic · Moon sighting' },
+          { id: 'shivratri_2027',  title: 'Maha Shivratri',                emoji: '🕉️', target: fixed2027(3, 6),        theme: 'purple',   kind: 'faith',   region: 'Hindu · India' },
+          { id: 'nyepi_2027',      title: 'Nyepi (Day of Silence)',        emoji: '🕯️', target: fixed2027(3, 8),        theme: 'midnight', kind: 'faith',   region: 'Bali, Indonesia' },
+          { id: 'eid_fitr_2027',   title: 'Eid al-Fitr (Tentative)',       emoji: '✨', target: fixed2027(3, 10),       theme: 'green',    kind: 'faith',   region: 'Islamic · Moon sighting' },
+          { id: 'holi_2027',       title: 'Holi (Festival of Colors)',     emoji: '🎨', target: fixed2027(3, 22),       theme: 'pink',     kind: 'faith',   region: 'Hindu · India / Global' },
+          { id: 'purim_2027',      title: 'Purim',                         emoji: '🎭', target: fixed2027(3, 22, 18),   theme: 'purple',   kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'passover_2027',   title: 'Passover (Pesach)',             emoji: '✡️', target: fixed2027(4, 21, 18),   theme: 'blue',     kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'yom_hashoah',     title: 'Yom HaShoah',                   emoji: '🕯️', target: fixed2027(5, 3, 18),    theme: 'midnight', kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'eid_adha_2027',   title: 'Eid al-Adha (Tentative)',       emoji: '🕋', target: fixed2027(5, 16),       theme: 'green',    kind: 'faith',   region: 'Islamic · Moon sighting' },
+          { id: 'shavuot_2027',    title: 'Shavuot',                       emoji: '📜', target: fixed2027(6, 10, 18),   theme: 'blue',     kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'tisha_bav',       title: "Tisha B'Av",                    emoji: '🕯️', target: fixed2027(8, 11, 18),   theme: 'midnight', kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'mid_autumn',      title: 'Mid-Autumn Festival',           emoji: '🥮', target: fixed2027(9, 15),       theme: 'orange',   kind: 'faith',   region: 'China / East Asia' },
+          { id: 'rosh_hashanah',   title: 'Rosh Hashanah',                 emoji: '🍎', target: fixed2027(10, 1, 18),   theme: 'orange',   kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'dussehra_2027',   title: 'Dussehra',                      emoji: '🏹', target: fixed2027(10, 9),       theme: 'orange',   kind: 'faith',   region: 'Hindu · India' },
+          { id: 'yom_kippur',      title: 'Yom Kippur',                    emoji: '🕊️', target: fixed2027(10, 10, 18),  theme: 'blue',     kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'sukkot_2027',     title: 'Sukkot',                        emoji: '🌿', target: fixed2027(10, 15, 18),  theme: 'green',    kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'dhanteras_2027',  title: 'Dhanteras',                     emoji: '🪔', target: fixed2027(10, 27),      theme: 'orange',   kind: 'faith',   region: 'Hindu · India' },
+          { id: 'diwali_2027',     title: 'Diwali (Festival of Lights)',   emoji: '🪔', target: fixed2027(10, 29),      theme: 'orange',   kind: 'faith',   region: 'India / Global' },
+          { id: 'hanukkah_2027',   title: 'Hanukkah Begins',               emoji: '🕎', target: fixed2027(12, 24, 18),  theme: 'blue',     kind: 'faith',   region: 'Jewish · Global' },
+          { id: 'isra_miraj',      title: "Al Isra' wal Miraj (Tentative)", emoji: '🌌', target: fixed2027(12, 25),     theme: 'purple',   kind: 'faith',   region: 'Islamic · Moon sighting' },
+
+          // Major Global Sports (2027 verified dates)
+          { id: 'super_bowl_lxi',  title: 'Super Bowl LXI',                emoji: '🏈', target: fixed2027(2, 14, 18),   theme: 'blue',     kind: 'sports',  region: 'Los Angeles, USA' },
+          { id: 'hk_sevens',       title: 'Hong Kong Sevens',              emoji: '🏉', target: fixed2027(4, 9),        theme: 'orange',   kind: 'sports',  region: 'Hong Kong SAR' },
+          { id: 'ucl_final_2027',  title: 'UEFA Champions League Final',   emoji: '⚽', target: fixed2027(6, 5, 21),    theme: 'midnight', kind: 'sports',  region: 'Madrid, Spain' },
+          { id: 'wwc_2027',        title: "FIFA Women's World Cup",        emoji: '⚽', target: fixed2027(6, 24),       theme: 'green',    kind: 'sports',  region: 'Brazil' },
+          { id: 'tour_de_france',  title: 'Tour de France 2027',           emoji: '🚴', target: fixed2027(7, 2),        theme: 'orange',   kind: 'sports',  region: 'UK / France' },
+          { id: 'tdf_femmes',      title: 'Tour de France Femmes',         emoji: '🚴‍♀️', target: fixed2027(7, 30),     theme: 'pink',     kind: 'sports',  region: 'UK / France' },
+          { id: 'fivb_womens',     title: "FIVB Women's Volleyball WC",    emoji: '🏐', target: fixed2027(8, 20),       theme: 'blue',     kind: 'sports',  region: 'Canada & USA' },
+          { id: 'netball_wc',      title: 'Netball World Cup 2027',        emoji: '🏀', target: fixed2027(8, 25),       theme: 'purple',   kind: 'sports',  region: 'Sydney, Australia' },
+          { id: 'world_athletics', title: 'World Athletics Championships', emoji: '🏃', target: fixed2027(9, 10),       theme: 'orange',   kind: 'sports',  region: 'Beijing, China' },
+          { id: 'sea_games',       title: '34th SEA Games',                emoji: '🏅', target: fixed2027(9, 18),       theme: 'green',    kind: 'sports',  region: 'Malaysia' },
+          { id: 'rugby_wc_2027',   title: "Men's Rugby World Cup 2027",    emoji: '🏉', target: fixed2027(10, 1),       theme: 'green',    kind: 'sports',  region: 'Australia' },
+          { id: 'cricket_wc_2027', title: 'ICC Cricket World Cup 2027',    emoji: '🏏', target: fixed2027(10, 2),       theme: 'blue',     kind: 'sports',  region: 'South Africa / Zimbabwe / Namibia' },
+          { id: 'asean_para',      title: 'ASEAN Para Games 2027',         emoji: '♿', target: fixed2027(10, 17),      theme: 'purple',   kind: 'sports',  region: 'Malaysia' },
+
+          // Space & Astronomy (2027)
+          { id: 'spring_eq',       title: 'Spring Equinox',                emoji: '🌸', target: nextOccurrence(3, 20),  theme: 'green',    kind: 'space',   region: 'Astronomical' },
+          { id: 'eta_aquariids',   title: 'Eta Aquariid Meteor Shower',    emoji: '☄️', target: fixed2027(5, 5, 23),    theme: 'midnight', kind: 'space',   region: 'New Moon Peak · Global' },
+          { id: 'summer_sol',      title: 'Summer Solstice',               emoji: '☀️', target: nextOccurrence(6, 21),  theme: 'orange',   kind: 'space',   region: 'Astronomical' },
+          { id: 'solar_eclipse',   title: 'Total Solar Eclipse 2027',      emoji: '🌑', target: fixed2027(8, 2),        theme: 'midnight', kind: 'space',   region: 'Spain, Egypt, Saudi Arabia, Yemen' },
+          { id: 'perseids_2027',   title: 'Perseid Meteor Shower Peak',    emoji: '🌠', target: fixed2027(8, 12, 23),   theme: 'purple',   kind: 'space',   region: 'Northern Hemisphere' },
+          { id: 'lunar_eclipse',   title: 'Penumbral Lunar Eclipse',       emoji: '🌘', target: fixed2027(8, 17),       theme: 'midnight', kind: 'space',   region: 'Astronomical' },
+          { id: 'autumn_eq',       title: 'Autumn Equinox',                emoji: '🍂', target: nextOccurrence(9, 22),  theme: 'orange',   kind: 'space',   region: 'Astronomical' },
+          { id: 'winter_sol',      title: 'Winter Solstice',               emoji: '❄️', target: nextOccurrence(12, 21), theme: 'blue',     kind: 'space',   region: 'Astronomical' },
+
+          // UN & World Observance Days
+          { id: 'holocaust_day',   title: 'Holocaust Remembrance Day',     emoji: '🕯️', target: nextOccurrence(1, 27),  theme: 'midnight', kind: 'world',   region: 'United Nations' },
+          { id: 'world_cancer',    title: 'World Cancer Day',              emoji: '🎗️', target: nextOccurrence(2, 4),   theme: 'purple',   kind: 'world',   region: 'Global Health' },
+          { id: 'womens_day',      title: "International Women's Day",     emoji: '💜', target: nextOccurrence(3, 8),   theme: 'purple',   kind: 'world',   region: 'United Nations' },
+          { id: 'world_water',     title: 'World Water Day',               emoji: '💧', target: nextOccurrence(3, 22),  theme: 'blue',     kind: 'world',   region: 'United Nations' },
+          { id: 'world_health',    title: 'World Health Day',              emoji: '🩺', target: nextOccurrence(4, 7),   theme: 'green',    kind: 'world',   region: 'WHO' },
+          { id: 'earth_day',       title: 'Earth Day',                     emoji: '🌍', target: nextOccurrence(4, 22),  theme: 'green',    kind: 'world',   region: 'Global' },
+          { id: 'world_env',       title: 'World Environment Day',         emoji: '🌱', target: nextOccurrence(6, 5),   theme: 'green',    kind: 'world',   region: 'United Nations' },
+          { id: 'world_oceans',    title: 'World Oceans Day',              emoji: '🌊', target: nextOccurrence(6, 8),   theme: 'blue',     kind: 'world',   region: 'United Nations' },
+          { id: 'intl_yoga',       title: 'International Day of Yoga',     emoji: '🧘', target: nextOccurrence(6, 21),  theme: 'purple',   kind: 'world',   region: 'United Nations' },
+          { id: 'intl_peace',      title: 'International Day of Peace',    emoji: '🕊️', target: nextOccurrence(9, 21),  theme: 'blue',     kind: 'world',   region: 'United Nations' },
+          { id: 'mental_health',   title: 'World Mental Health Day',       emoji: '🧠', target: nextOccurrence(10, 10), theme: 'green',    kind: 'world',   region: 'WHO' },
+          { id: 'un_day',          title: 'United Nations Day',            emoji: '🇺🇳', target: nextOccurrence(10, 24), theme: 'blue',     kind: 'world',   region: 'United Nations' },
+          { id: 'world_aids',      title: 'World AIDS Day',                emoji: '🎗️', target: nextOccurrence(12, 1),  theme: 'pink',     kind: 'world',   region: 'United Nations' },
+          { id: 'human_rights',    title: 'Human Rights Day',              emoji: '⚖️', target: nextOccurrence(12, 10), theme: 'blue',     kind: 'world',   region: 'United Nations' },
+        ];
+      }
+
+      function loadCustomEvents() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveCustomEvents(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      // App State
+      let customEvents = loadCustomEvents();
+      let events = [...buildDefaultHolidays(), ...customEvents];
+      let selectedEventId = events[0].id;
+      let activeTheme = 'orange';
+      let showSecondsHero = true;
+      let activeFilter = 'all';
+      let searchQuery = '';
+      let showAllEvents = false;
+      let widgetPlatform = 'android';
+      let widgetSize = 'small';
+      let androidFmt = 'kwgt';
+      let modalTheme = 'purple';
+      let guideOs = 'android';
+      let guideMethod = 'android_browser';
+      let deferredInstallPrompt = null;
+
+      // PWA install listener
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-3');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-3');
+        }, 2300);
+      }
+
+      function copyText(text, label = 'Copied to clipboard!') {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(label);
+        } catch (e) {
+          showToast('Select the code and copy manually');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded ${filename}`);
+      }
+
+      function applyTheme(themeKey) {
+        activeTheme = THEMES[themeKey] ? themeKey : 'orange';
+        const t = THEMES[activeTheme];
+        document.documentElement.style.setProperty('--accent', t.a);
+        document.documentElement.style.setProperty('--accent-dark', t.b);
+        document.documentElement.style.setProperty('--accent-soft', t.soft);
+        document.documentElement.style.setProperty('--accent-border', t.border);
+        renderHeroDots();
+        renderWidgetSwatches();
+        updateWidgetPreview();
+        updateGeneratedCodes();
+      }
+
+      function getSelectedEvent() {
+        return events.find(e => e.id === selectedEventId) || events[0];
+      }
+
+      function renderHeroDots() {
+        const wrap = document.getElementById('heroColorDots');
+        wrap.innerHTML = Object.entries(THEMES).map(([k, t]) => `
+          <button type="button" data-theme-pick="${k}" title="${t.name}"
+            class="w-6 h-6 rounded-full border-2 transition ${k === activeTheme ? 'border-white scale-110 shadow' : 'border-white/40 hover:scale-105'}"
+            style="background: linear-gradient(135deg, ${t.a}, ${t.b});"></button>
+        `).join('');
+        wrap.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => applyTheme(btn.dataset.themePick));
+        });
+      }
+
+      function renderWidgetSwatches() {
+        const wrap = document.getElementById('widgetThemeSwatches');
+        wrap.innerHTML = Object.entries(THEMES).map(([k, t]) => `
+          <button type="button" data-wtheme="${k}"
+            class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition flex items-center gap-1.5 ${k === activeTheme ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${t.a}"></span>
+            ${t.name}
+          </button>
+        `).join('');
+        wrap.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => applyTheme(btn.dataset.wtheme));
+        });
+      }
+
+      function renderModalSwatches() {
+        const wrap = document.getElementById('modalThemeSwatches');
+        wrap.innerHTML = Object.entries(THEMES).map(([k, t]) => `
+          <button type="button" data-mtheme="${k}" title="${t.name}"
+            class="w-7 h-7 rounded-full border-2 transition ${k === modalTheme ? 'border-slate-900 scale-110' : 'border-transparent hover:scale-105'}"
+            style="background: linear-gradient(135deg, ${t.a}, ${t.b});"></button>
+        `).join('');
+        wrap.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            modalTheme = btn.dataset.mtheme;
+            renderModalSwatches();
+          });
+        });
+      }
+
+      function selectEvent(id, scrollToStudio = false) {
+        const ev = events.find(e => e.id === id);
+        if (!ev) return;
+        selectedEventId = ev.id;
+        document.getElementById('widgetTitleInput').value = ev.title;
+        document.getElementById('widgetEmojiInput').value = ev.emoji;
+        document.getElementById('widgetDateInput').value = toDatetimeLocal(ev.target);
+        applyTheme(ev.theme || 'orange');
+        renderEventsGrid();
+        updateLiveTicks();
+        if (scrollToStudio) {
+          document.getElementById('widgets').scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+
+      function renderEventsGrid() {
+        const grid = document.getElementById('eventsGrid');
+        const countLabel = document.getElementById('eventsCountLabel');
+        const moreWrap = document.getElementById('eventsShowMoreWrap');
+        const moreBtn = document.getElementById('eventsShowMoreBtn');
+        const moreLabel = document.getElementById('eventsShowMoreLabel');
+        const now = Date.now();
+
+        let filtered = [...events];
+        if (['holiday', 'faith', 'sports', 'space', 'world', 'custom'].includes(activeFilter)) {
+          filtered = filtered.filter(e => e.kind === activeFilter);
+        }
+        if (activeFilter === 'soon') {
+          filtered = filtered.filter(e => (e.target - now) >= 0 && (e.target - now) <= 60 * 86400 * 1000);
+        }
+
+        const q = searchQuery.trim().toLowerCase();
+        if (q) {
+          filtered = filtered.filter(e =>
+            e.title.toLowerCase().includes(q) ||
+            (e.region || '').toLowerCase().includes(q) ||
+            (e.kind || '').toLowerCase().includes(q) ||
+            formatShortDate(e.target).toLowerCase().includes(q)
+          );
+        }
+
+        // Upcoming events first (soonest to farthest), then passed events
+        filtered.sort((a, b) => {
+          const aPast = a.target < now;
+          const bPast = b.target < now;
+          if (aPast !== bPast) return aPast ? 1 : -1;
+          return a.target - b.target;
+        });
+
+        countLabel.textContent = filtered.length === 1 ? t('singleEventCount') : t('worldEventsCount', { n: filtered.length });
+
+        if (filtered.length === 0) {
+          moreWrap.classList.add('hidden');
+          grid.innerHTML = `
+            <div class="sm:col-span-2 lg:col-span-3 soft-card p-10 text-center">
+              <div class="text-3xl mb-2">🌍</div>
+              <p class="font-bold text-slate-800">No matching events found</p>
+              <p class="text-xs text-slate-500 mt-1">Try a different search word, switch category, or tap "New Timer" to add your own event.</p>
+            </div>`;
+          return;
+        }
+
+        const PAGE_LIMIT = 12;
+        const shouldSlice = !showAllEvents && !q && filtered.length > PAGE_LIMIT;
+        const visible = shouldSlice ? filtered.slice(0, PAGE_LIMIT) : filtered;
+
+        if (filtered.length > PAGE_LIMIT && !q) {
+          moreWrap.classList.remove('hidden');
+          moreLabel.textContent = showAllEvents ? t('showLess') : t('showAll', { n: filtered.length });
+        } else {
+          moreWrap.classList.add('hidden');
+        }
+
+        grid.innerHTML = visible.map(ev => {
+          const th = THEMES[ev.theme] || THEMES.orange;
+          const km = KIND_META[ev.kind] || KIND_META.holiday;
+          const isSel = ev.id === selectedEventId;
+          const p = computeParts(ev.target, now);
+          const subLine = ev.region ? `${formatShortDate(ev.target)} · ${escapeHtml(ev.region)}` : formatShortDate(ev.target);
+          return `
+            <div data-ev-card="${ev.id}" class="soft-card p-5 cursor-pointer relative group ${isSel ? 'ring-2 ring-offset-2' : ''}" style="${isSel ? `--tw-ring-color: ${th.a};` : ''}">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:${th.soft}; border:1px solid ${th.border};">${ev.emoji}</div>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(ev.title)}</h3>
+                    <p class="text-[11px] text-slate-500 truncate">${subLine}</p>
+                  </div>
+                </div>
+                ${ev.kind === 'custom' ? `
+                  <button type="button" data-del-id="${ev.id}" title="Delete timer" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition shrink-0">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>` : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${km.cls}">${p.past ? 'Passed' : km.label}</span>`}
+              </div>
+
+              <div class="flex items-baseline justify-between gap-2">
+                <div class="flex items-baseline gap-1">
+                  <span data-cd-days="${ev.id}" class="text-3xl font-extrabold tabular-nums" style="color:${th.a};">${p.days}</span>
+                  <span class="text-xs font-semibold text-slate-500">${p.past ? t('daysAgo') : t('daysLeft')}</span>
+                </div>
+                <div data-cd-hms="${ev.id}" class="ltr-keep font-mono text-xs font-semibold tabular-nums text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">
+                  ${pad(p.hours)}h : ${pad(p.minutes)}m : ${pad(p.seconds)}s
+                </div>
+              </div>
+
+              <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                <span>${t('tapLoad')}</span>
+                <span class="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition" style="color:${th.a};">${t('customize')} <i data-lucide="arrow-right" class="w-3 h-3"></i></span>
+              </div>
+            </div>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-ev-card]').forEach(card => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('[data-del-id]')) return;
+            selectEvent(card.dataset.evCard, false);
+          });
+        });
+
+        grid.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.delId;
+            customEvents = customEvents.filter(x => x.id !== id);
+            saveCustomEvents(customEvents);
+            events = [...buildDefaultHolidays(), ...customEvents];
+            if (selectedEventId === id) selectedEventId = events[0].id;
+            renderEventsGrid();
+            updateLiveTicks();
+            showToast('Custom timer deleted');
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      function getWidgetConfig() {
+        const title = document.getElementById('widgetTitleInput').value.trim() || 'Countdown';
+        const emoji = document.getElementById('widgetEmojiInput').value.trim() || '⏳';
+        const dateStr = document.getElementById('widgetDateInput').value;
+        const parsed = dateStr ? new Date(dateStr).getTime() : getSelectedEvent().target;
+        const target = isNaN(parsed) ? getSelectedEvent().target : parsed;
+        const showSec = document.getElementById('widgetSecondsToggle').checked;
+        const showBar = document.getElementById('widgetBarToggle').checked;
+        const t = THEMES[activeTheme] || THEMES.orange;
+        return { title, emoji, target, showSec, showBar, themeKey: activeTheme, theme: t, size: widgetSize };
+      }
+
+      function updateWidgetPreview() {
+        const cfg = getWidgetConfig();
+        const p = computeParts(cfg.target);
+        const card = document.getElementById('widgetPreviewCard');
+        card.style.background = `linear-gradient(135deg, ${cfg.theme.a}, ${cfg.theme.b})`;
+        if (cfg.size === 'medium') {
+          card.className = 'relative z-10 rounded-3xl p-4 sm:p-5 text-white shadow-2xl transition-all duration-300 w-80 max-w-full h-36 flex flex-col justify-between';
+        } else {
+          card.className = 'relative z-10 rounded-3xl p-4 text-white shadow-2xl transition-all duration-300 w-44 h-44 flex flex-col justify-between';
+        }
+        document.getElementById('previewEmoji').textContent = cfg.emoji;
+        document.getElementById('previewBadge').textContent = widgetPlatform === 'android' ? 'Android' : 'iPhone';
+        document.getElementById('previewDays').textContent = p.days;
+        document.getElementById('previewTitle').textContent = cfg.title;
+        document.getElementById('previewSubTime').textContent = cfg.showSec
+          ? `${pad(p.hours)}h : ${pad(p.minutes)}m : ${pad(p.seconds)}s`
+          : `${pad(p.hours)}h : ${pad(p.minutes)}m`;
+        document.getElementById('previewBarWrap').style.display = cfg.showBar ? 'block' : 'none';
+        document.getElementById('previewBar').style.width = `${p.yearPct}%`;
+      }
+
+      function buildIosScriptableCode(cfg) {
+        const d = new Date(cfg.target);
+        const iso = d.toISOString();
+        const safeTitle = cfg.title.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        const safeEmoji = cfg.emoji.replace(/"/g, '\\"');
+        return `// DaysLeft Widget for iPhone (Scriptable)
+// Paste into Scriptable -> "+" -> Paste -> Tap Run to preview.
+const TITLE = "${safeTitle}";
+const EMOJI = "${safeEmoji}";
+const TARGET_ISO = "${iso}";
+const COLOR_START = "${cfg.theme.a}";
+const COLOR_END = "${cfg.theme.b}";
+const SHOW_SECONDS = ${cfg.showSec};
+const SHOW_BAR = ${cfg.showBar};
+
+const target = new Date(TARGET_ISO);
+const now = new Date();
+const diffMs = target - now;
+const isPast = diffMs < 0;
+const absSec = Math.floor(Math.abs(diffMs) / 1000);
+const days = Math.floor(absSec / 86400);
+const hours = Math.floor((absSec % 86400) / 3600);
+const minutes = Math.floor((absSec % 3600) / 60);
+const seconds = absSec % 60;
+const pad = (n) => String(n).padStart(2, "0");
+
+const w = new ListWidget();
+const grad = new LinearGradient();
+grad.colors = [new Color(COLOR_START), new Color(COLOR_END)];
+grad.locations = [0, 1];
+grad.startPoint = new Point(0, 0);
+grad.endPoint = new Point(1, 1);
+w.backgroundGradient = grad;
+w.setPadding(14, 14, 14, 14);
+w.refreshAfterDate = new Date(Date.now() + 60 * 1000);
+
+const top = w.addStack();
+top.centerAlignContent();
+const em = top.addText(EMOJI);
+em.font = Font.systemFont(20);
+top.addSpacer();
+const tag = top.addText(isPast ? "PASSED" : "LEFT");
+tag.font = Font.boldSystemFont(9);
+tag.textColor = new Color("#FFFFFF", 0.85);
+
+w.addSpacer();
+const row = w.addStack();
+row.bottomAlignContent();
+const dTxt = row.addText(String(days));
+dTxt.font = Font.heavyRoundedSystemFont(34);
+dTxt.textColor = Color.white();
+row.addSpacer(4);
+const unit = row.addText(days === 1 ? "day" : "days");
+unit.font = Font.semiboldSystemFont(12);
+unit.textColor = new Color("#FFFFFF", 0.85);
+
+const sub = w.addText(
+  SHOW_SECONDS
+    ? \`\${pad(hours)}h : \${pad(minutes)}m : \${pad(seconds)}s\`
+    : \`\${pad(hours)}h : \${pad(minutes)}m\`
+);
+sub.font = Font.monospacedSystemFont(11);
+sub.textColor = new Color("#FFFFFF", 0.92);
+
+w.addSpacer(6);
+const titleTxt = w.addText(TITLE);
+titleTxt.font = Font.boldSystemFont(12);
+titleTxt.textColor = Color.white();
+titleTxt.lineLimit = 1;
+
+if (SHOW_BAR) {
+  w.addSpacer(4);
+  const pct = isPast ? 1 : Math.max(0.03, Math.min(0.99, 1 - Math.min(days, 365) / 365));
+  const ctx = new DrawContext();
+  ctx.size = new Size(160, 6);
+  ctx.opaque = false;
+  ctx.setFillColor(new Color("#000000", 0.25));
+  ctx.fillRect(new Rect(0, 0, 160, 6));
+  ctx.setFillColor(Color.white());
+  ctx.fillRect(new Rect(0, 0, Math.round(160 * pct), 6));
+  const img = w.addImage(ctx.getImage());
+  img.cornerRadius = 3;
+}
+
+if (config.runsInWidget) {
+  Script.setWidget(w);
+} else {
+  w.${cfg.size === 'medium' ? 'presentMedium()' : 'presentSmall()'};
+}
+Script.complete();`;
+      }
+
+      function buildAndroidKwgtFormula(cfg) {
+        const d = new Date(cfg.target);
+        const dateStamp = `${d.getFullYear()}y${pad(d.getMonth() + 1)}M${pad(d.getDate())}d${pad(d.getHours())}h${pad(d.getMinutes())}m${pad(d.getSeconds())}s`;
+        return `// KWGT (Kustom Widget Maker) Live Countdown Setup
+// 1. Create a widget -> Background -> Gradient (${cfg.theme.a} → ${cfg.theme.b})
+// 2. Add Text items and paste these formulas:
+
+TITLE:
+${cfg.emoji} ${cfg.title}
+
+DAYS REMAINING:
+$tf(${dateStamp}, D)$ days
+
+LIVE HOURS : MINUTES${cfg.showSec ? ' : SECONDS' : ''}:
+${cfg.showSec
+  ? `$tc(lpad, tf(${dateStamp}, h) % 24, 2, "0")$h : $tc(lpad, tf(${dateStamp}, m) % 60, 2, "0")$m : $tc(lpad, tf(${dateStamp}, s) % 60, 2, "0")$s`
+  : `$tc(lpad, tf(${dateStamp}, h) % 24, 2, "0")$h : $tc(lpad, tf(${dateStamp}, m) % 60, 2, "0")$m`}
+
+SHORT AUTO COUNTDOWN:
+$tf(${dateStamp})$
+
+PROGRESS (0 to 100):
+$mu(round, (1 - mu(min, tf(${dateStamp}, D), 365) / 365) * 100)$
+
+COLORS:
+Start: ${cfg.theme.a}
+End:   ${cfg.theme.b}
+Text:  #FFFFFF
+
+// For live seconds ticking on Android home screen:
+// KWGT Settings -> Advanced Options -> Update Mode -> "Fast"`;
+      }
+
+      function buildStandaloneAndroidHtml(cfg) {
+        const iso = new Date(cfg.target).toISOString();
+        const safeTitle = escapeHtml(cfg.title);
+        const safeEmoji = escapeHtml(cfg.emoji);
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${safeTitle} Widget</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}
+  html,body{height:100%;background:transparent;display:flex;align-items:center;justify-content:center;padding:6px;}
+  .card{width:100%;height:100%;min-height:130px;border-radius:24px;padding:16px;color:#fff;
+    background:linear-gradient(135deg,${cfg.theme.a},${cfg.theme.b});
+    display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 20px rgba(0,0,0,.2);}
+  .top{display:flex;justify-content:space-between;align-items:center;}
+  .em{font-size:22px;}
+  .badge{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.22);padding:3px 8px;border-radius:999px;}
+  .days{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+  .unit{font-size:13px;font-weight:600;opacity:.88;margin-left:4px;}
+  .hms{font-family:ui-monospace,monospace;font-size:13px;font-weight:700;opacity:.95;margin-top:6px;font-variant-numeric:tabular-nums;}
+  .title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar{height:5px;border-radius:99px;background:rgba(0,0,0,.22);margin-top:6px;overflow:hidden;display:${cfg.showBar ? 'block' : 'none'};}
+  .fill{height:100%;background:#fff;border-radius:99px;width:50%;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="top"><span class="em">${safeEmoji}</span><span class="badge" id="b">LEFT</span></div>
+    <div>
+      <div><span class="days" id="d">0</span><span class="unit">days</span></div>
+      <div class="hms" id="t">00h : 00m : 00s</div>
+    </div>
+    <div>
+      <div class="title">${safeTitle}</div>
+      <div class="bar"><div class="fill" id="f"></div></div>
+    </div>
+  </div>
+  <script>
+    const target = new Date("${iso}").getTime();
+    const showSec = ${cfg.showSec};
+    const p = n => String(n).padStart(2, "0");
+    function tick() {
+      const diff = target - Date.now();
+      const s = Math.floor(Math.abs(diff) / 1000);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      document.getElementById("b").textContent = diff < 0 ? "PASSED" : "LEFT";
+      document.getElementById("d").textContent = d;
+      document.getElementById("t").textContent = showSec ? p(h)+"h : "+p(m)+"m : "+p(sec)+"s" : p(h)+"h : "+p(m)+"m";
+      const pct = diff < 0 ? 100 : Math.max(3, Math.min(99, Math.round((1 - Math.min(d,365)/365)*100)));
+      document.getElementById("f").style.width = pct + "%";
+    }
+    tick();
+    setInterval(tick, 1000);
+  <\/script>
+</body>
+</html>`;
+      }
+
+      function buildAndroidJson(cfg) {
+        return JSON.stringify({
+          title: cfg.title,
+          emoji: cfg.emoji,
+          targetISO: new Date(cfg.target).toISOString(),
+          size: cfg.size,
+          showSeconds: cfg.showSec,
+          showProgressBar: cfg.showBar,
+          theme: {
+            name: cfg.theme.name,
+            gradientStart: cfg.theme.a,
+            gradientEnd: cfg.theme.b,
+            textColor: '#FFFFFF'
+          },
+          updateIntervalMs: cfg.showSec ? 1000 : 60000
+        }, null, 2);
+      }
+
+      function updateGeneratedCodes() {
+        const cfg = getWidgetConfig();
+        document.getElementById('iosCodeOutput').textContent = buildIosScriptableCode(cfg);
+        const androidOut = document.getElementById('androidCodeOutput');
+        if (androidFmt === 'kwgt') androidOut.textContent = buildAndroidKwgtFormula(cfg);
+        else if (androidFmt === 'html') androidOut.textContent = buildStandaloneAndroidHtml(cfg);
+        else androidOut.textContent = buildAndroidJson(cfg);
+      }
+
+      // Live tick loop (every second)
+      function updateLiveTicks() {
+        const now = Date.now();
+        const ev = getSelectedEvent();
+        const p = computeParts(ev.target, now);
+
+        // Hero
+        document.getElementById('heroEmoji').textContent = ev.emoji;
+        document.getElementById('heroTitle').textContent = ev.title;
+        document.getElementById('heroSubtitle').textContent = p.past ? t('elapsed') : t('liveCd');
+        document.getElementById('heroDateLabel').textContent = formatNiceDate(ev.target);
+        document.getElementById('heroDays').textContent = pad(p.days);
+        document.getElementById('heroHours').textContent = pad(p.hours);
+        document.getElementById('heroMinutes').textContent = pad(p.minutes);
+        document.getElementById('heroSeconds').textContent = pad(p.seconds);
+        document.getElementById('heroTotalSecondsLabel').textContent = `Total: ${p.totalSec.toLocaleString()} seconds ${p.past ? 'ago' : 'left'}`;
+        document.getElementById('heroProgressLabel').textContent = p.past ? 'Completed' : `${p.yearPct}% of year toward date`;
+        document.getElementById('heroProgressBar').style.width = `${p.yearPct}%`;
+
+        // Fullscreen overlay if visible
+        if (!document.getElementById('fullscreenOverlay').classList.contains('hidden')) {
+          document.getElementById('fsEmoji').textContent = ev.emoji;
+          document.getElementById('fsTitle').textContent = ev.title;
+          document.getElementById('fsDate').textContent = formatNiceDate(ev.target);
+          document.getElementById('fsDays').textContent = pad(p.days);
+          document.getElementById('fsHours').textContent = pad(p.hours);
+          document.getElementById('fsMinutes').textContent = pad(p.minutes);
+          document.getElementById('fsSeconds').textContent = pad(p.seconds);
+        }
+
+        // Update cards in place without re-rendering DOM
+        events.forEach(item => {
+          const dEl = document.querySelector(`[data-cd-days="${item.id}"]`);
+          const hEl = document.querySelector(`[data-cd-hms="${item.id}"]`);
+          if (dEl && hEl) {
+            const ip = computeParts(item.target, now);
+            dEl.textContent = ip.days;
+            hEl.textContent = `${pad(ip.hours)}h : ${pad(ip.minutes)}m : ${pad(ip.seconds)}s`;
+          }
+        });
+
+        // Widget preview
+        updateWidgetPreview();
+
+        // Date calculator
+        updateCalculator(true);
+      }
+
+      // Calculator logic
+      function countWeekdays(startTs, endTs) {
+        let a = new Date(Math.min(startTs, endTs));
+        let b = new Date(Math.max(startTs, endTs));
+        a.setHours(0, 0, 0, 0);
+        b.setHours(0, 0, 0, 0);
+        const days = Math.floor((b - a) / 86400000);
+        const fullWeeks = Math.floor(days / 7);
+        let count = fullWeeks * 5;
+        let rem = days % 7;
+        let dow = a.getDay();
+        for (let i = 0; i < rem; i++) {
+          dow = (dow + 1) % 7;
+          if (dow !== 0 && dow !== 6) count++;
+        }
+        return count;
+      }
+
+      function updateCalculator(fromTick = false) {
+        const live = document.getElementById('calcLiveCheck').checked;
+        const fromInput = document.getElementById('calcFrom');
+        const toInput = document.getElementById('calcTo');
+
+        if (live && fromTick) {
+          fromInput.value = toDatetimeLocal(Date.now());
+        }
+
+        const fromTs = live ? Date.now() : new Date(fromInput.value).getTime();
+        const toTs = new Date(toInput.value).getTime();
+        if (isNaN(fromTs) || isNaN(toTs)) return;
+
+        const diffSec = Math.floor(Math.abs(toTs - fromTs) / 1000);
+        const days = Math.floor(diffSec / 86400);
+        const weeks = Math.floor(days / 7);
+        const remDays = days % 7;
+        const hours = Math.floor(diffSec / 3600);
+        const minutes = Math.floor(diffSec / 60);
+        const workdays = countWeekdays(fromTs, toTs);
+
+        document.getElementById('calcDays').textContent = days.toLocaleString();
+        document.getElementById('calcWeeks').textContent = `${weeks}w ${remDays}d`;
+        document.getElementById('calcWorkdays').textContent = workdays.toLocaleString();
+        document.getElementById('calcHours').textContent = hours.toLocaleString();
+        document.getElementById('calcMinutes').textContent = minutes.toLocaleString();
+        document.getElementById('calcSeconds').textContent = diffSec.toLocaleString();
+        const dir = toTs >= fromTs ? 'until' : 'since';
+        document.getElementById('calcSummaryLine').textContent =
+          `${days.toLocaleString()} days, ${pad(Math.floor((diffSec % 86400) / 3600))}h ${pad(Math.floor((diffSec % 3600) / 60))}m ${pad(diffSec % 60)}s ${dir} ${formatShortDate(toTs)}.`;
+      }
+
+      // Guide Data with crisp HTML/CSS illustrative phone screenshots
+      const GUIDES = {
+        android: {
+          label: 'Android Phone',
+          methods: {
+            android_browser: {
+              title: 'Browser → Home Screen (Direct)',
+              steps: [
+                {
+                  num: '1',
+                  heading: 'Open in Chrome',
+                  text: 'Open this countdown page in Google Chrome (or Samsung Internet / Edge) on your Android phone and tap the ⋮ menu icon.',
+                  screen: `
+                    <div class="bg-slate-100 h-full flex flex-col">
+                      <div class="bg-white px-2.5 py-2 flex items-center gap-1.5 border-b border-slate-200">
+                        <div class="flex-1 bg-slate-100 rounded-full px-2.5 py-1 text-[9px] text-slate-600 truncate">daysleft.app</div>
+                        <div class="w-6 h-6 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-sm pulse-ring">⋮</div>
+                      </div>
+                      <div class="p-3 flex-1 flex flex-col justify-center">
+                        <div class="rounded-2xl p-3.5 text-white shadow-md" style="background:linear-gradient(135deg,#F97316,#EA580C);">
+                          <div class="text-xs opacity-80">New Year's Day</div>
+                          <div class="text-2xl font-extrabold tabular-nums mt-1">03d 07h</div>
+                          <div class="text-[11px] font-mono opacity-95 mt-0.5">24m : 19s</div>
+                        </div>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '2',
+                  heading: 'Tap "Add to Home screen"',
+                  text: 'Scroll down the Chrome menu and tap "Add to Home screen" (or "Install app" if shown).',
+                  screen: `
+                    <div class="bg-slate-200 h-full relative p-2">
+                      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-2 space-y-1 text-[10px] text-slate-700 w-[85%] ml-auto mt-1">
+                        <div class="px-2 py-1 text-slate-400">New tab</div>
+                        <div class="px-2 py-1 text-slate-400">History</div>
+                        <div class="px-2 py-1 text-slate-400">Share...</div>
+                        <div class="px-2 py-1.5 rounded-lg bg-orange-50 border border-orange-400 text-orange-700 font-bold flex items-center justify-between pulse-ring">
+                          <span>Add to Home screen</span><span>+</span>
+                        </div>
+                        <div class="px-2 py-1 text-slate-400">Desktop site</div>
+                        <div class="px-2 py-1 text-slate-400">Settings</div>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '3',
+                  heading: 'Confirm & name it',
+                  text: 'Keep the name "DaysLeft" (or rename it to your event) and tap "Add" or "Install".',
+                  screen: `
+                    <div class="bg-slate-900/40 h-full flex items-center justify-center p-3">
+                      <div class="bg-white rounded-2xl p-3.5 w-full shadow-xl space-y-2.5">
+                        <div class="text-[11px] font-bold text-slate-900">Add to Home screen</div>
+                        <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm" style="background:linear-gradient(135deg,#F97316,#EA580C);">⏳</div>
+                          <div class="text-[10px] font-semibold text-slate-800">DaysLeft</div>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-1">
+                          <span class="px-2.5 py-1 rounded-lg text-[10px] text-slate-500">Cancel</span>
+                          <span class="px-3 py-1 rounded-lg text-[10px] font-bold text-white pulse-ring" style="background:#F97316;">Add</span>
+                        </div>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '4',
+                  heading: 'Launch with live seconds',
+                  text: 'Your countdown icon now sits on the Android home screen and opens full-screen with live ticking seconds.',
+                  screen: `
+                    <div class="bg-gradient-to-b from-slate-800 to-slate-900 h-full p-3 flex flex-col justify-between">
+                      <div class="text-[10px] text-white/70 font-semibold text-center mt-1">16:35</div>
+                      <div class="grid grid-cols-3 gap-2.5 my-auto">
+                        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-xl bg-white/15"></div><span class="text-[8px] text-white/60">Apps</span></div>
+                        <div class="flex flex-col items-center gap-1">
+                          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-lg ring-2 ring-white/80" style="background:linear-gradient(135deg,#F97316,#EA580C);">⏳</div>
+                          <span class="text-[8px] text-white font-bold">DaysLeft</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-xl bg-white/15"></div><span class="text-[8px] text-white/60">Photos</span></div>
+                      </div>
+                      <div class="h-1 w-16 rounded-full bg-white/40 mx-auto"></div>
+                    </div>`
+                }
+              ]
+            },
+            android_kwgt: {
+              title: 'Live Widget (KWGT)',
+              steps: [
+                {
+                  num: '1',
+                  heading: 'Install KWGT & copy formula',
+                  text: 'Install the free "KWGT Kustom Widget Maker" app from Google Play. Then tap "Copy Formula" in our Widget Studio above.',
+                  screen: `
+                    <div class="bg-slate-50 h-full p-3 flex flex-col justify-center gap-2">
+                      <div class="bg-white rounded-2xl p-3 border border-slate-200 flex items-center gap-2.5 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white font-extrabold flex items-center justify-center text-xs">KW</div>
+                        <div>
+                          <div class="text-[11px] font-bold text-slate-900">KWGT Kustom</div>
+                          <div class="text-[9px] text-emerald-600 font-semibold">Free on Play Store</div>
+                        </div>
+                      </div>
+                      <div class="rounded-xl p-2.5 bg-slate-900 text-emerald-400 font-mono text-[9px] border border-slate-700">
+                        $tf(2027y01M01d, D)$ days<br/>Formula Copied ✓
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '2',
+                  heading: 'Long-press home screen',
+                  text: 'Press and hold any empty spot on your Android home screen and tap "Widgets" from the popup menu.',
+                  screen: `
+                    <div class="bg-gradient-to-b from-slate-700 to-slate-900 h-full p-3 flex flex-col justify-end gap-2">
+                      <div class="grid grid-cols-4 gap-2 mb-6 opacity-40">
+                        <div class="h-8 rounded-lg bg-white/20"></div><div class="h-8 rounded-lg bg-white/20"></div><div class="h-8 rounded-lg bg-white/20"></div><div class="h-8 rounded-lg bg-white/20"></div>
+                      </div>
+                      <div class="bg-white rounded-2xl p-2.5 flex justify-around text-[9px] font-bold text-slate-700 shadow-lg">
+                        <span class="px-2 py-1">Wallpaper</span>
+                        <span class="px-2 py-1 rounded-lg bg-orange-100 text-orange-700 pulse-ring">Widgets</span>
+                        <span class="px-2 py-1">Settings</span>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '3',
+                  heading: 'Add KWGT 2×2 or 4×2 box',
+                  text: 'Scroll to KWGT, drag a 2×2 or 4×2 widget onto your home screen, then tap it to open the KWGT editor.',
+                  screen: `
+                    <div class="bg-gradient-to-b from-slate-700 to-slate-900 h-full p-3 flex flex-col items-center justify-center">
+                      <div class="w-36 h-24 rounded-2xl border-2 border-dashed border-orange-400 bg-white/10 flex flex-col items-center justify-center text-white text-[10px] font-semibold pulse-ring">
+                        <span>KWGT 4×2</span>
+                        <span class="text-[8px] text-white/75 mt-1">Tap to configure</span>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '4',
+                  heading: 'Paste formula & save',
+                  text: 'Add a Text item, paste our countdown formula, set the gradient colors, and tap the Save icon. Enable "Fast" update for ticking seconds.',
+                  screen: `
+                    <div class="bg-gradient-to-b from-slate-800 to-slate-900 h-full p-3 flex flex-col justify-center items-center gap-2">
+                      <div class="w-full rounded-2xl p-3 text-white shadow-xl" style="background:linear-gradient(135deg,#F97316,#EA580C);">
+                        <div class="text-[9px] uppercase font-bold opacity-85">🎆 New Year's Day</div>
+                        <div class="text-2xl font-extrabold tabular-nums">03 days</div>
+                        <div class="text-[10px] font-mono">07h : 24m : 19s</div>
+                      </div>
+                      <span class="text-[9px] text-emerald-300 font-semibold">Saved to home screen ✓</span>
+                    </div>`
+                }
+              ]
+            },
+            android_html: {
+              title: 'Web Widget (.html)',
+              steps: [
+                {
+                  num: '1',
+                  heading: 'Download .html widget',
+                  text: 'In Widget Studio, select Android and tap "Download .html Widget". Save the file in your Downloads folder.',
+                  screen: `
+                    <div class="bg-slate-50 h-full p-3 flex flex-col justify-center gap-2">
+                      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center gap-2">
+                        <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">HTML</div>
+                        <div class="min-w-0">
+                          <div class="text-[10px] font-bold truncate">daysleft-widget.html</div>
+                          <div class="text-[9px] text-emerald-600 font-semibold">Downloaded</div>
+                        </div>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '2',
+                  heading: 'Open a Web Widget app',
+                  text: 'Install a free HTML/Web widget app (such as "Web Widget" or "Hermit") from Google Play and add its widget to your home screen.',
+                  screen: `
+                    <div class="bg-slate-900 h-full p-3 flex items-center justify-center">
+                      <div class="bg-white/10 border border-white/25 rounded-2xl p-3 w-full text-center text-white space-y-1.5">
+                        <div class="text-[10px] font-bold">Select Source</div>
+                        <div class="bg-orange-500 rounded-lg py-1.5 text-[9px] font-bold pulse-ring">Local HTML File</div>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '3',
+                  heading: 'Select our HTML file',
+                  text: 'Pick the downloaded .html file from Downloads. Your exact color card will tick live every second right on your screen.',
+                  screen: `
+                    <div class="bg-gradient-to-b from-slate-800 to-slate-900 h-full p-3 flex items-center justify-center">
+                      <div class="w-36 h-36 rounded-3xl p-3 text-white flex flex-col justify-between shadow-xl" style="background:linear-gradient(135deg,#F97316,#EA580C);">
+                        <div class="text-sm">🎆</div>
+                        <div>
+                          <div class="text-3xl font-extrabold leading-none">03</div>
+                          <div class="text-[9px] font-mono mt-1">07h : 24m : 19s</div>
+                        </div>
+                        <div class="text-[9px] font-bold">New Year's Day</div>
+                      </div>
+                    </div>`
+                }
+              ]
+            }
+          }
+        },
+        ios: {
+          label: 'iPhone (iOS)',
+          methods: {
+            ios_scriptable: {
+              title: 'Live Widget (Scriptable)',
+              steps: [
+                {
+                  num: '1',
+                  heading: 'Install Scriptable',
+                  text: 'Download the free "Scriptable" app from the Apple App Store. Then tap "Copy Scriptable Code" in our Widget Studio above.',
+                  screen: `
+                    <div class="bg-slate-50 h-full p-3 flex flex-col justify-center gap-2.5">
+                      <div class="bg-white rounded-2xl p-3 border border-slate-200 flex items-center gap-2.5 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-sm">{ }</div>
+                        <div>
+                          <div class="text-[11px] font-bold text-slate-900">Scriptable</div>
+                          <div class="text-[9px] text-sky-600 font-semibold">Free on App Store</div>
+                        </div>
+                      </div>
+                      <div class="bg-orange-500 text-white text-[10px] font-bold text-center py-1.5 rounded-xl">Code Copied ✓</div>
+                    </div>`
+                },
+                {
+                  num: '2',
+                  heading: 'Create script & paste',
+                  text: 'Open Scriptable, tap "+" in the top-right corner, paste the copied code, and name the script (e.g. New Year).',
+                  screen: `
+                    <div class="bg-slate-950 h-full p-3 flex flex-col justify-between text-white">
+                      <div class="flex justify-between items-center text-[9px] font-bold">
+                        <span class="text-slate-400">Done</span>
+                        <span>DaysLeft.js</span>
+                        <span class="w-5 h-5 rounded-full bg-orange-500 flex items-center justify-center pulse-ring">▶</span>
+                      </div>
+                      <div class="font-mono text-[8px] text-emerald-300 leading-relaxed my-auto bg-slate-900 p-2 rounded-lg border border-slate-800">
+                        const TITLE = "New Year";<br/>
+                        const SHOW_SECONDS = true;<br/>
+                        const w = new ListWidget();<br/>
+                        Script.setWidget(w);
+                      </div>
+                      <div class="text-[8px] text-slate-400 text-center">Tap ▶ to preview</div>
+                    </div>`
+                },
+                {
+                  num: '3',
+                  heading: 'Add Widget from Home Screen',
+                  text: 'Long-press an empty spot on your iPhone Home Screen, tap "Edit" (or "+") at top-left, then tap "Add Widget".',
+                  screen: `
+                    <div class="bg-gradient-to-b from-slate-700 to-slate-900 h-full p-3 flex flex-col">
+                      <div class="flex justify-between items-center mb-4">
+                        <span class="px-2.5 py-0.5 rounded-full bg-white text-slate-900 text-[9px] font-bold pulse-ring">+ Edit</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-bold">Done</span>
+                      </div>
+                      <div class="grid grid-cols-4 gap-2 opacity-60">
+                        <div class="h-9 rounded-lg bg-white/25"></div><div class="h-9 rounded-lg bg-white/25"></div><div class="h-9 rounded-lg bg-white/25"></div><div class="h-9 rounded-lg bg-white/25"></div>
+                        <div class="h-9 rounded-lg bg-white/25"></div><div class="h-9 rounded-lg bg-white/25"></div><div class="h-9 rounded-lg bg-white/25"></div><div class="h-9 rounded-lg bg-white/25"></div>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '4',
+                  heading: 'Choose Scriptable & script',
+                  text: 'Search "Scriptable", pick Small or Medium, add it, then long-press the widget → "Edit Widget" → pick your script name.',
+                  screen: `
+                    <div class="bg-gradient-to-b from-slate-800 to-slate-950 h-full p-3 flex flex-col items-center justify-center gap-2">
+                      <div class="w-36 h-36 rounded-3xl p-3.5 text-white flex flex-col justify-between shadow-2xl" style="background:linear-gradient(135deg,#F97316,#EA580C);">
+                        <div class="flex justify-between text-sm"><span>🎆</span><span class="text-[8px] font-bold opacity-80">LEFT</span></div>
+                        <div>
+                          <div class="text-3xl font-extrabold leading-none">03</div>
+                          <div class="text-[9px] font-mono mt-1">07h : 24m : 19s</div>
+                        </div>
+                        <div class="text-[10px] font-bold">New Year's Day</div>
+                      </div>
+                      <span class="text-[9px] text-white/80 font-semibold">Edit Widget → Script</span>
+                    </div>`
+                }
+              ]
+            },
+            ios_safari: {
+              title: 'Safari → Home Screen',
+              steps: [
+                {
+                  num: '1',
+                  heading: 'Open in Safari',
+                  text: 'Visit this website in Safari on your iPhone (iOS requires Safari for Home Screen web apps).',
+                  screen: `
+                    <div class="bg-slate-50 h-full flex flex-col justify-between p-3">
+                      <div class="rounded-2xl p-3 text-white mt-4" style="background:linear-gradient(135deg,#F97316,#EA580C);">
+                        <div class="text-[10px] font-bold">New Year's Day</div>
+                        <div class="text-2xl font-extrabold tabular-nums">03d 07h</div>
+                        <div class="text-[9px] font-mono">24m : 19s</div>
+                      </div>
+                      <div class="bg-white rounded-full border border-slate-200 px-3 py-1.5 flex justify-between items-center shadow-sm">
+                        <span class="text-[9px] text-slate-500">daysleft.app</span>
+                        <span class="w-6 h-6 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-bold pulse-ring">↑</span>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '2',
+                  heading: 'Tap the Share button',
+                  text: 'Tap the square-with-arrow Share icon at the bottom center of Safari.',
+                  screen: `
+                    <div class="bg-slate-200 h-full flex items-end p-2.5">
+                      <div class="bg-white rounded-2xl w-full p-2.5 space-y-1.5 shadow-xl text-[10px] font-medium text-slate-700">
+                        <div class="px-2 py-1 text-slate-400">Copy Link</div>
+                        <div class="px-2 py-1.5 rounded-xl bg-orange-50 border border-orange-400 text-orange-700 font-bold flex justify-between pulse-ring">
+                          <span>Add to Home Screen</span><span>⊞</span>
+                        </div>
+                        <div class="px-2 py-1 text-slate-400">Add Bookmark</div>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '3',
+                  heading: 'Tap "Add" top-right',
+                  text: 'Edit the icon title if you like, then tap "Add" in the upper-right corner.',
+                  screen: `
+                    <div class="bg-slate-100 h-full p-3 flex flex-col gap-3">
+                      <div class="flex justify-between text-[10px] font-bold">
+                        <span class="text-slate-400">Cancel</span>
+                        <span>Add to Home</span>
+                        <span class="text-orange-600 pulse-ring px-1.5 rounded">Add</span>
+                      </div>
+                      <div class="bg-white rounded-xl p-2.5 flex items-center gap-2.5 border border-slate-200">
+                        <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white" style="background:linear-gradient(135deg,#F97316,#EA580C);">⏳</div>
+                        <div class="text-[10px] font-bold text-slate-800">DaysLeft</div>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '4',
+                  heading: 'Opens full-screen',
+                  text: 'Tap the new icon on your iPhone Home Screen to view your countdown with live ticking seconds every time.',
+                  screen: `
+                    <div class="bg-gradient-to-b from-slate-800 to-slate-950 h-full p-3 flex flex-col items-center justify-center">
+                      <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-xl ring-2 ring-white/80" style="background:linear-gradient(135deg,#F97316,#EA580C);">⏳</div>
+                      <div class="text-[10px] text-white font-bold mt-2">DaysLeft</div>
+                    </div>`
+                }
+              ]
+            },
+            ios_shortcuts: {
+              title: 'iOS Shortcuts',
+              steps: [
+                {
+                  num: '1',
+                  heading: 'Open Shortcuts app',
+                  text: 'Open Apple\'s built-in Shortcuts app and tap "+" to create a new shortcut.',
+                  screen: `
+                    <div class="bg-slate-50 h-full p-3 flex flex-col justify-center">
+                      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <span class="text-[11px] font-bold">New Shortcut</span>
+                        <span class="w-6 h-6 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold pulse-ring">+</span>
+                      </div>
+                    </div>`
+                },
+                {
+                  num: '2',
+                  heading: 'Add "Get Time Between Dates"',
+                  text: 'Add the action "Get Time Between Dates" (Current Date → your target date) and "Show Notification".',
+                  screen: `
+                    <div class="bg-slate-100 h-full p-3 flex flex-col justify-center gap-2 text-[9px]">
+                      <div class="bg-white rounded-xl p-2 border border-slate-200 font-semibold text-slate-800">1. Get Time Between Dates</div>
+                      <div class="bg-white rounded-xl p-2 border border-slate-200 font-semibold text-slate-800">2. Show Notification</div>
+                    </div>`
+                },
+                {
+                  num: '3',
+                  heading: 'Pin to Lock Screen',
+                  text: 'Tap the Share icon → "Add to Home Screen", or add the Shortcuts widget directly to your iPhone Lock Screen.',
+                  screen: `
+                    <div class="bg-gradient-to-b from-slate-800 to-slate-950 h-full p-3 flex items-center justify-center">
+                      <div class="bg-white/95 rounded-2xl p-3 w-full text-slate-900 shadow-lg">
+                        <div class="text-[9px] font-bold text-orange-600">DAYSLEFT SHORTCUT</div>
+                        <div class="text-xs font-extrabold mt-0.5">3 days remaining 🎆</div>
+                      </div>
+                    </div>`
+                }
+              ]
+            }
+          }
+        }
+      };
+
+      function renderGuide() {
+        const osObj = GUIDES[guideOs];
+        const methodTabs = document.getElementById('guideMethodTabs');
+        const methodKeys = Object.keys(osObj.methods);
+        if (!osObj.methods[guideMethod]) guideMethod = methodKeys[0];
+
+        methodTabs.innerHTML = methodKeys.map(k => `
+          <button type="button" data-method="${k}" class="guide-method-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${k === guideMethod ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+            ${osObj.methods[k].title}
+          </button>
+        `).join('');
+
+        methodTabs.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            guideMethod = btn.dataset.method;
+            renderGuide();
+          });
+        });
+
+        const steps = osObj.methods[guideMethod].steps;
+        const container = document.getElementById('guideStepsContainer');
+        container.className = `grid sm:grid-cols-2 ${steps.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-5`;
+        container.innerHTML = steps.map(st => `
+          <div class="soft-card p-4 flex flex-col gap-4">
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <div class="phone-screen">
+                ${st.screen}
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="w-6 h-6 rounded-full theme-grad text-white text-xs font-extrabold flex items-center justify-center shrink-0">${st.num}</span>
+                <h4 class="font-bold text-slate-900 text-sm">${st.heading}</h4>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${st.text}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Event Wiring
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileNav').classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach(a => {
+        a.addEventListener('click', () => document.getElementById('mobileNav').classList.add('hidden'));
+      });
+
+      document.getElementById('toggleSecondsHeroBtn').addEventListener('click', () => {
+        showSecondsHero = !showSecondsHero;
+        const box = document.getElementById('heroSecondsBox');
+        const grid = document.getElementById('heroTimerGrid');
+        box.classList.toggle('hidden', !showSecondsHero);
+        grid.className = showSecondsHero
+          ? 'relative z-10 grid grid-cols-4 gap-2.5 sm:gap-3.5 mb-6'
+          : 'relative z-10 grid grid-cols-3 gap-2.5 sm:gap-3.5 mb-6';
+        document.getElementById('toggleSecondsHeroLabel').textContent = showSecondsHero ? t('secOn') : t('secOff');
+      });
+
+      document.getElementById('heroCreateWidgetBtn').addEventListener('click', () => {
+        selectEvent(selectedEventId, true);
+      });
+
+      document.getElementById('fullscreenBtn').addEventListener('click', () => {
+        document.getElementById('fullscreenOverlay').classList.remove('hidden');
+        updateLiveTicks();
+      });
+      document.getElementById('closeFullscreenBtn').addEventListener('click', () => {
+        document.getElementById('fullscreenOverlay').classList.add('hidden');
+      });
+
+      // PWA install button
+      document.getElementById('installPwaHeroBtn').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const res = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (res.outcome === 'accepted') showToast('Added to Home Screen!');
+        } else {
+          document.getElementById('guide').scrollIntoView({ behavior: 'smooth' });
+          showToast('Follow the screenshot guide below to add to your phone');
+        }
+      });
+
+      // Filter chips
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          showAllEvents = false;
+          document.querySelectorAll('.filter-chip').forEach(c => {
+            const active = c === btn;
+            c.className = `filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`;
+          });
+          renderEventsGrid();
+        });
+      });
+
+      // World events search
+      document.getElementById('eventsSearchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderEventsGrid();
+      });
+
+      // Show more / less toggle
+      document.getElementById('eventsShowMoreBtn').addEventListener('click', () => {
+        showAllEvents = !showAllEvents;
+        renderEventsGrid();
+      });
+
+      // Calculator inputs
+      document.getElementById('calcFrom').addEventListener('input', () => {
+        document.getElementById('calcLiveCheck').checked = false;
+        updateCalculator(false);
+      });
+      document.getElementById('calcTo').addEventListener('input', () => updateCalculator(false));
+      document.getElementById('calcLiveCheck').addEventListener('change', () => updateCalculator(true));
+      document.getElementById('calcMakeWidgetBtn').addEventListener('click', () => {
+        const toVal = document.getElementById('calcTo').value;
+        if (toVal) {
+          document.getElementById('widgetTitleInput').value = 'Custom Target';
+          document.getElementById('widgetEmojiInput').value = '📅';
+          document.getElementById('widgetDateInput').value = toVal;
+          updateWidgetPreview();
+          updateGeneratedCodes();
+        }
+        document.getElementById('widgets').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Platform tabs
+      document.querySelectorAll('.platform-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          widgetPlatform = btn.dataset.platform;
+          document.querySelectorAll('.platform-tab').forEach(t => {
+            const active = t === btn;
+            t.className = `platform-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+          });
+          document.getElementById('androidPanel').classList.toggle('hidden', widgetPlatform !== 'android');
+          document.getElementById('iosPanel').classList.toggle('hidden', widgetPlatform !== 'ios');
+          updateWidgetPreview();
+        });
+      });
+
+      // Size tabs
+      document.querySelectorAll('.size-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          widgetSize = btn.dataset.size;
+          document.querySelectorAll('.size-tab').forEach(t => {
+            const active = t === btn;
+            t.className = `size-tab px-2.5 py-1 rounded-md ${active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`;
+          });
+          updateWidgetPreview();
+          updateGeneratedCodes();
+        });
+      });
+
+      // Android format tabs
+      document.querySelectorAll('.android-fmt-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          androidFmt = btn.dataset.androidFmt;
+          document.querySelectorAll('.android-fmt-tab').forEach(t => {
+            const active = t === btn;
+            t.className = `android-fmt-tab px-3 py-1.5 rounded-lg ${active ? 'bg-orange-50 text-orange-700 border border-orange-200' : 'text-slate-500 hover:bg-slate-100'}`;
+          });
+          updateGeneratedCodes();
+        });
+      });
+
+      // Widget inputs
+      ['widgetTitleInput', 'widgetEmojiInput', 'widgetDateInput', 'widgetSecondsToggle', 'widgetBarToggle'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          updateWidgetPreview();
+          updateGeneratedCodes();
+        });
+      });
+
+      // Copy & Download buttons
+      document.getElementById('copyAndroidCodeBtn').addEventListener('click', () => {
+        copyText(document.getElementById('androidCodeOutput').textContent, 'Android widget code copied!');
+      });
+      document.getElementById('downloadAndroidHtmlBtn').addEventListener('click', () => {
+        const cfg = getWidgetConfig();
+        const slug = cfg.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'countdown';
+        downloadFile(`${slug}-widget.html`, buildStandaloneAndroidHtml(cfg), 'text/html');
+      });
+      document.getElementById('copyIosCodeBtn').addEventListener('click', () => {
+        copyText(document.getElementById('iosCodeOutput').textContent, 'Scriptable code copied!');
+      });
+      document.getElementById('downloadIosJsBtn').addEventListener('click', () => {
+        const cfg = getWidgetConfig();
+        const slug = cfg.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'countdown';
+        downloadFile(`${slug}-scriptable.js`, buildIosScriptableCode(cfg), 'application/javascript');
+      });
+
+      // Guide OS tabs
+      document.querySelectorAll('.guide-os-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          guideOs = btn.dataset.guideOs;
+          guideMethod = Object.keys(GUIDES[guideOs].methods)[0];
+          document.querySelectorAll('.guide-os-tab').forEach(t => {
+            const active = t === btn;
+            t.className = `guide-os-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+          });
+          renderGuide();
+        });
+      });
+
+      // Custom Timer Modal
+      const modal = document.getElementById('customModal');
+      function openModal() {
+        document.getElementById('newDate').value = toDatetimeLocal(Date.now() + 7 * 86400 * 1000);
+        renderModalSwatches();
+        modal.classList.remove('hidden');
+      }
+      function closeModal() { modal.classList.add('hidden'); }
+      document.getElementById('openCustomModalBtn').addEventListener('click', openModal);
+      document.getElementById('closeCustomModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelCustomModalBtn').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('customTimerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newTitle').value.trim();
+        const emoji = document.getElementById('newEmoji').value.trim() || '🎯';
+        const dateVal = document.getElementById('newDate').value;
+        const target = new Date(dateVal).getTime();
+        if (!title || isNaN(target)) return;
+        const newEv = {
+          id: 'custom_' + Date.now(),
+          title, emoji, target, theme: modalTheme, kind: 'custom'
+        };
+        customEvents.push(newEv);
+        saveCustomEvents(customEvents);
+        events = [...buildDefaultHolidays(), ...customEvents];
+        closeModal();
+        e.target.reset();
+        selectEvent(newEv.id, false);
+        showToast(`Created timer "${title}"`);
+      });
+
+      // Keyboard Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          document.getElementById('fullscreenOverlay').classList.add('hidden');
+        }
+      });
+
+      // Language switcher
+      document.getElementById('langSelect').addEventListener('change', (e) => {
+        applyLanguage(e.target.value);
+      });
+
+      // Initial Boot
+      document.getElementById('calcFrom').value = toDatetimeLocal(Date.now());
+      document.getElementById('calcTo').value = toDatetimeLocal(events[0].target);
+      selectEvent(events[0].id, false);
+      renderGuide();
+      applyLanguage(currentLang);
+      setInterval(updateLiveTicks, 1000);
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
